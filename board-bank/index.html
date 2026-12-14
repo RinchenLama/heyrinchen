@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="One-phone cash and property tracker for your tabletop game."><title>Board Bank · Rinchen</title><style>
 :root{color-scheme:dark;--felt:#102a21;--panel:#16392c;--line:#396052;--text:#f7f4dc;--muted:#bbd2c5;--lime:#edfa9b;--ink:#15251a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 0%,#214638,#102a21 60%);color:var(--text);font:1rem/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px clamp(16px,4vw,46px) 48px}header,.line,.actions,.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:13px}.brand{color:var(--text);text-decoration:none;font:bold 1.25rem Georgia,serif}.stamp,.kicker{font-size:.79rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--lime)}.stamp{border:1px solid var(--line);border-radius:30px;padding:6px 10px}.hero{margin:32px 0 22px}.hero h1{font:normal clamp(3.6rem,11vw,7rem)/.9 Georgia,serif;margin:10px 0 12px;letter-spacing:-.075em}.hero p{color:var(--muted);margin:0;max-width:46ch}h2{font:normal 1.8rem/1.1 Georgia,serif;margin:0 0 12px}h3{margin:.2em 0}p{margin:0 0 12px}.muted,small{color:var(--muted)}.fine{font-size:.875rem}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;align-items:start}.stack{display:grid;gap:15px}.box,.player{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:15px}.player{padding:12px;background:#15352a;min-width:0}.player strong{font-weight:750;overflow-wrap:anywhere}.balance{display:block;font:normal clamp(1.6rem,5vw,2.25rem)/1.2 Georgia,serif;color:var(--lime);font-variant-numeric:tabular-nums;margin:4px 0}.pill{display:inline-flex;gap:5px;padding:3px 8px;border-radius:14px;border:1px solid var(--line);font-size:.85rem}.pill i,.owner-dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:11px}.wide{grid-column:1/-1}label{font-size:.88rem;font-weight:700;display:grid;gap:4px}input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;min-height:44px}input,textarea,select{background:var(--felt);padding:8px;width:100%;min-width:0}textarea{resize:vertical}button{background:transparent;cursor:pointer;padding:8px 12px;font-weight:750}button.primary{background:var(--lime);color:var(--ink);border-color:var(--lime)}button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.quick button{font-size:.875rem;min-height:42px}.list{list-style:none;padding:0;margin:0}.list li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.list li:first-child{border-top:0}.scroll{max-height:320px;overflow:auto}.field-help{margin:8px 0 0;font-size:.875rem;min-height:1.4em;color:var(--lime)}footer{margin-top:20px;color:var(--muted);font-size:.875rem}.error{color:#ffd9ad}.danger{color:#ffd9ad}details summary{cursor:pointer;font-weight:750;min-height:36px}dialog{max-width:min(90vw,420px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px}dialog::backdrop{background:#081a13bb}[hidden]{display:none!important}@media(max-width:680px){.layout{grid-template-columns:1fr}.hero{margin-top:25px}.box{padding:14px}}@media(max-width:330px){.fields{grid-template-columns:1fr}}
+
+button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:pointer}.player small{display:block}.player .tap-label{display:block;margin-top:.5rem;color:var(--lime);font-size:.875rem}.player:hover{border-color:var(--lime)}
+#playerSheet{width:min(100% - 24px,530px);max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px;margin:auto;box-shadow:0 20px 80px #06150eaa}#playerSheet .sheet-head{align-items:flex-start}#playerSheet .sheet-head h2{margin:0;overflow-wrap:anywhere}#playerSheet nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#playerSheet nav button[aria-pressed=true]{color:var(--ink);background:var(--lime);border-color:var(--lime)}#playerSheet label[hidden]{display:none!important}#playerSheet .fields{margin-top:10px}#playerSheet .field-help:empty{display:none}#playerSheet .sheet-feedback{min-height:1.6em;margin:.4em 0;color:var(--lime)}#playerSheet .sheet-feedback.error{color:#ffd9ad}
+@media(max-width:600px){#playerSheet{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding:15px 15px max(22px,env(safe-area-inset-bottom));}#playerSheet nav button{padding-inline:10px}}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -15,6 +19,27 @@
 <section class="box"><details><summary>Table settings</summary><p class="muted fine">This game lives in this browser only. Clearing browser data removes it. Keep using the same phone for this game.</p><div class="actions"><button type="button" id="download">Download ledger CSV</button><button type="button" class="danger" id="reset">New game…</button></div></details></section></div></div></section>
 <footer>Unofficial tabletop companion. Use your physical board, dice, cards and rules. No accounts or real money.</footer>
 <dialog id="confirmReset"><h2>Start over?</h2><p>This clears the saved game and its undo history on this device.</p><form method="dialog" class="actions"><button value="keep" autofocus>Keep game</button><button value="clear" class="danger">Clear game</button></form></dialog>
+
+<dialog id="playerSheet" aria-labelledby="sheetTitle">
+<div class="line sheet-head"><div><span class="kicker">Player desk</span><h2 id="sheetTitle"></h2><span id="sheetBalance" class="balance"></span></div><button type="button" id="closeSheet">Done</button></div>
+<nav aria-label="Player actions"><button type="button" data-sheet-tab="collect">Collect</button><button type="button" data-sheet-tab="pay">Pay</button><button type="button" data-sheet-tab="buy">Buy</button><button type="button" data-sheet-tab="sell">Sell</button><button type="button" data-sheet-tab="mortgage">Mortgage</button></nav>
+<form id="sheetForm">
+<div id="sheetPresets" class="quick" aria-label="Quick amounts"><button type="button" data-amount="200">$200</button><button type="button" data-amount="100">$100</button><button type="button" data-amount="50">$50</button><button type="button" data-amount="go">Pass GO</button></div>
+<div class="fields">
+<label id="sheetKindRow" class="wide"><span id="sheetKindLabel">Action</span><select id="sheetKind"></select></label>
+<label id="sheetToRow" class="wide"><span id="sheetToLabel">Pay to</span><select id="sheetTo"></select></label>
+<label id="sheetPresetRow" class="wide">Property tile<select id="sheetPreset"></select></label>
+<label id="sheetTitleRow" class="wide">Property name<input id="sheetPropertyName" maxlength="50" placeholder="Type the name on your board"></label>
+<label id="sheetDeedRow" class="wide"><span id="sheetDeedLabel">Property</span><select id="sheetDeed"></select></label>
+<label id="sheetQtyRow">Number of houses<input id="sheetQty" type="number" min="1" max="4" value="1"></label>
+<label id="sheetAmountRow"><span id="sheetAmountLabel">Amount</span><input id="sheetAmount" type="number" min="0" max="1000000000" inputmode="numeric" placeholder="0"></label>
+<label id="sheetNoteRow" class="wide">Note (optional)<input id="sheetNote" maxlength="48" placeholder="Tax, card, rent…"></label>
+</div>
+<p class="muted fine" id="sheetHint"></p>
+<div class="actions"><button class="primary" id="sheetRecord">Record</button><button type="button" id="sheetUndo">Undo last</button></div>
+<p class="sheet-feedback" id="sheetMsg" role="status"></p>
+</form>
+</dialog>
 </main>
 
 <script>
@@ -59,15 +84,28 @@ function apply(g,a){
    if(d.mortgaged)throw Error('No rent is due on a mortgaged property.');
    from=player(final,a.who).id;to=owner;detail='Rent: '+d.title;
   }else if(a.kind==='trade'){
+   if(d.hotel||d.houses)throw Error('Sell the buildings before transferring this property.');
    from=player(final,a.who).id;to=owner;d.owner=from;detail=(n?'Sold ':'Gave ')+d.title;
   }else if(a.kind==='mortgage'){
    if(d.mortgaged)throw Error('This property is already mortgaged.');
+   if(d.hotel||d.houses)throw Error('Sell the buildings before mortgaging this property.');
    if(!n)throw Error('Enter the mortgage value from the deed.');
    from=BANK;to=owner;d.mortgaged=true;detail='Mortgaged '+d.title;
   }else if(a.kind==='redeem'){
    if(!d.mortgaged)throw Error('This property is not mortgaged.');
    if(!n)throw Error('Enter the total cost from the deed and your rules.');
    from=owner;to=BANK;d.mortgaged=false;detail='Lifted mortgage: '+d.title;
+
+  }else if(['buyHouse','sellHouse','buyHotel','sellHotel'].includes(a.kind)){
+   if(d.owner!==a.who)throw Error('Only the owner can change buildings.');
+   if(d.mortgaged)throw Error('Lift the mortgage before changing buildings.');
+   if(isNonBuildable(d.title))throw Error('Stations and utilities cannot have buildings.');
+   if(!n)throw Error('Enter the total price or sale proceeds.');
+   let houses=d.houses||0,hotel=!!d.hotel, buying=a.kind.startsWith('buy');
+   if(a.kind==='buyHotel'){if(hotel||houses!==4)throw Error('A hotel replaces four houses.');d.houses=0;d.hotel=true;detail='Built hotel: '+d.title;}
+   if(a.kind==='sellHotel'){if(!hotel)throw Error('There is no hotel to sell.');d.houses=4;d.hotel=false;detail='Sold hotel: '+d.title;}
+   if(a.kind.endsWith('House')){const qty=number(a.qty,1);if(qty>4||hotel||houses+(buying?qty:-qty)>4||houses+(buying?qty:-qty)<0)throw Error('Check the house count: up to four, and no houses while a hotel is on the deed.');d.houses=houses+(buying?qty:-qty);detail=(buying?'Built ':'Sold ')+qty+(qty===1?' house: ':' houses: ')+d.title;}
+   from=buying?owner:BANK;to=buying?BANK:owner;
   }else throw Error('Unknown property action.');
  }
  move(final,from,to,n);
@@ -100,15 +138,15 @@ function render(){
  $('setup').hidden=!!state;$('game').hidden=!state;if(!state)return;
  $('saveStatus').textContent=storageOkay?'Saved on this device':'Not saved · keep this tab open';
  $('players').replaceChildren(...state.players.map(p=>{
-  const card=node('article',null,'player'),head=node('div',null,'player-head'),dot=node('i',null,'owner-dot');
-  dot.style.background=p.color;dot.setAttribute('aria-hidden','true');head.append(node('strong',p.name),dot);
+  const card=node('button',null,'player'),head=node('div',null,'player-head'),dot=node('i',null,'owner-dot');
+  card.type='button';card.dataset.player=p.id;card.setAttribute('aria-haspopup','dialog');card.onclick=()=>openPlayer(p.id);dot.style.background=p.color;dot.setAttribute('aria-hidden','true');head.append(node('strong',p.name),dot);
   const count=state.deeds.filter(x=>x.owner===p.id).length;
-  card.append(head,node('span',money(p.balance),'balance'),node('small',count+' '+(count===1?'deed':'deeds')));return card;
+  card.append(head,node('span',money(p.balance),'balance'),node('small',count+' '+(count===1?'deed':'deeds')),node('span','Manage player','tap-label'));return card;
  }));
  const accounts=[[BANK,'Bank'],...state.players.map(p=>[p.id,p.name])];
  options($('from'),accounts,BANK);options($('to'),accounts,state.players[0].id);
  $('deeds').replaceChildren(...(state.deeds.length?[...state.deeds].sort((a,b)=>a.title.localeCompare(b.title)).map(d=>{
-  const li=node('li');li.append(node('strong',d.title),node('div',nameOf(state,d.owner)+(d.mortgaged?' · Mortgaged':''),'muted fine'));return li;
+  const li=node('li');li.append(node('strong',d.title),node('div',nameOf(state,d.owner)+(d.mortgaged?' · Mortgaged':'')+buildingLabel(d),'muted fine'));return li;
  }):[node('li','No deeds yet. Add one when a player buys it.','muted')]));
  $('ledger').replaceChildren(...(state.ledger.length?[...state.ledger].reverse().map(r=>{
   const li=node('li'),top=node('div',null,'line');top.append(node('strong',r.detail),node('span',money(r.n)));
@@ -135,6 +173,99 @@ function csv(s){s=String(s);return '"'+(/^\s*[=+\-@\t\r\n]/.test(s)?"'":"")+s.re
 $('download').onclick=()=>{const rows=[['Time','From','To','Amount','Note'],...state.ledger.map(r=>[r.at,nameOf(state,r.from),nameOf(state,r.to),r.n,r.detail])];const href=URL.createObjectURL(new Blob([rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=href;a.download='board-bank-ledger.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);};
 $('reset').onclick=()=>{$('confirmReset').returnValue='';$('confirmReset').showModal();};
 $('confirmReset').addEventListener('close',()=>{if($('confirmReset').returnValue!=='clear')return;state=null;save();$('start').reset();message('cashMsg','');message('deedMsg','');render();$('names').focus();});
+
+const boardGroups=[
+ [60,50,['Old Kent Road','Mediterranean Avenue','Whitechapel Road','Baltic Avenue']],
+ [100,50,['The Angel Islington','Oriental Avenue','Euston Road','Vermont Avenue']], [120,50,['Pentonville Road','Connecticut Avenue']],
+ [140,100,['Pall Mall','St. Charles Place','Whitehall','States Avenue']], [160,100,['Northumberland Avenue','Virginia Avenue']],
+ [180,100,['Bow Street','St. James Place','Marlborough Street','Tennessee Avenue']], [200,100,['Vine Street','New York Avenue']],
+ [220,150,['Strand','Kentucky Avenue','Fleet Street','Indiana Avenue']], [240,150,['Trafalgar Square','Illinois Avenue']],
+ [260,150,['Leicester Square','Atlantic Avenue','Coventry Street','Ventnor Avenue']], [280,150,['Piccadilly','Marvin Gardens']],
+ [300,200,['Regent Street','Pacific Avenue','Oxford Street','North Carolina Avenue']], [320,200,['Bond Street','Pennsylvania Avenue']],
+ [350,200,['Park Lane','Park Place']], [400,200,['Mayfair','Boardwalk']],
+ [200,0,['Kings Cross Station','Marylebone Station','Fenchurch St Station','Liverpool St Station','Reading Railroad','Pennsylvania Railroad','B&O Railroad','Short Line']],
+ [150,0,['Electric Company','Water Works']]
+];
+const board=boardGroups.flatMap(([price,build,names])=>names.map(title=>({title,price,build}))).sort((a,b)=>a.title.localeCompare(b.title));
+const tileFor=title=>board.find(x=>x.title.toLowerCase()===title.trim().toLowerCase());
+function buildingLabel(d){return d.hotel?' · 1 hotel':d.houses?' · '+d.houses+(d.houses===1?' house':' houses'):'';}
+function isNonBuildable(title){const tile=tileFor(title);return tile&&tile.build===0;}
+const modes={collect:[['collect','Collect from bank']],pay:[['pay','Pay']],buy:[['buy','Property tile'],['buyHouse','House(s)'],['buyHotel','Hotel']],sell:[['trade','Property'],['sellHouse','House(s)'],['sellHotel','Hotel']],mortgage:[['mortgage','Mortgage property'],['redeem','Lift a mortgage']]};
+let currentPlayer=null,sheetMode='collect', opener=null;
+function sheetOpts(id,list,dflt){options($(id),list,dflt);}
+function sf(id,visible,required=false){const el=$(id);el.hidden=!visible;const input=el.querySelector('input,select');if(input){input.disabled=!visible;input.required=visible&&required;}}
+function sheetError(msg,bad=false){message('sheetMsg',msg,bad);}
+function updateSheet({reset=false,prefill=false}={}){
+ const p=player(state,currentPlayer), kindEl=$('sheetKind');
+ $('sheetTitle').textContent=p.name;$('sheetBalance').textContent=money(p.balance);
+ document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sheetTab===sheetMode)));
+ sheetOpts('sheetKind',modes[sheetMode]);const k=kindEl.value;
+ if(reset){$('sheetPreset').value='';$('sheetPropertyName').value='';$('sheetNote').value='';$('sheetAmount').value='';$('sheetQty').value=1;}
+ const collect=k==='collect',pay=k==='pay',buy=k==='buy',trade=k==='trade',house=k.endsWith('House'),hotel=k.endsWith('Hotel'),build=house||hotel;
+ const others=state.players.filter(a=>a.id!==currentPlayer).map(a=>[a.id,a.name]);
+ const owned=state.deeds.filter(d=>d.owner===currentPlayer);
+ const pool=pay?state.deeds.filter(d=>d.owner!==currentPlayer&&!d.mortgaged):
+   owned.filter(d=>k==='mortgage'?!d.mortgaged&&!d.houses&&!d.hotel:k==='redeem'?d.mortgaged:trade?!d.houses&&!d.hotel:
+   build?!d.mortgaged&&!isNonBuildable(d.title)&&(k==='buyHouse'?!d.hotel&&(d.houses||0)<4:k==='sellHouse'?!d.hotel&&d.houses:k==='buyHotel'?!d.hotel&&d.houses===4:d.hotel):true);
+ if(pay||trade)sheetOpts('sheetTo',pay?[[BANK,'Bank'],...others]:others,pay?BANK:undefined);
+ const booked=new Set(state.deeds.map(d=>d.title.toLowerCase()));
+ if(buy)sheetOpts('sheetPreset',[['','Enter a custom tile'],...board.filter(d=>!booked.has(d.title.toLowerCase())).map(d=>[d.title,d.title+' · '+money(d.price)])],'');
+ if(!collect&&!buy)sheetOpts('sheetDeed',[...(pay?[['','No property / general payment']]:[]),...pool.map(d=>[d.id,d.title+(pay?' · '+nameOf(state,d.owner):buildingLabel(d))])]);
+ const d=pool.find(x=>x.id===$('sheetDeed').value),preset=buy&&tileFor($('sheetPreset').value);
+ sf('sheetKindRow',modes[sheetMode].length>1,true);
+ sf('sheetToRow',pay||trade,true);$('sheetToLabel').textContent=trade?'Sell to':'Pay to';
+ sf('sheetPresetRow',buy);sf('sheetTitleRow',buy&&!preset,true);
+ sf('sheetDeedRow',!collect&&!buy,!pay);$('sheetDeedLabel').textContent=pay?'For which property? (optional)':'Property';
+ sf('sheetQtyRow',house,true);if(house&&d){const max=k==='buyHouse'?4-(d.houses||0):d.houses;const qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
+ sf('sheetNoteRow',collect||pay);
+ $('sheetPresets').hidden=!collect;
+ $('sheetAmount').required=true;$('sheetAmount').min=buy||trade?'0':'1';
+ $('sheetAmountLabel').textContent=collect||pay?'Amount':trade?'Agreed sale price ($0 to gift)':k.startsWith('sell')?'Total sale proceeds':k==='mortgage'?'Mortgage amount':k==='redeem'?'Repayment including interest':'Total purchase price';
+ if(pay&&d)$('sheetTo').value=d.owner;
+ if(prefill){
+   const tile=preset||(d&&tileFor(d.title));
+   if(buy&&preset)$('sheetAmount').value=preset.price;
+   else if(d&&tile&&build&&tile.build)$('sheetAmount').value=(k.startsWith('sell')?Math.floor(tile.build/2):tile.build)*(house?Number($('sheetQty').value):1);
+   else if(d&&tile&&k==='mortgage')$('sheetAmount').value=Math.floor(tile.price/2);
+ }
+ $('sheetRecord').disabled=!collect&&!pay&&!buy&&!d;
+ $('sheetRecord').textContent=collect?'Record collection':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
+ $('sheetUndo').disabled=!state.ledger.length;
+ $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'No eligible properties. A hotel replaces four houses.':'No eligible properties for this action.'):pay?'Pick a property to pay its owner, or choose the bank or another player.':buy?'Use the preset for a familiar board, or enter any tile and price. Edit the amount for auctions.':build?'Check your board’s building rules. Amount is the total, and you can edit it.':trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
+}
+function openPlayer(id){
+ currentPlayer=id;sheetMode='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
+}
+function sheetRefresh(reset=false){updateSheet({reset,prefill:true});}
+$('closeSheet').onclick=()=>$('playerSheet').close();
+$('playerSheet').addEventListener('close',()=>{if(opener)document.querySelector('[data-player="'+opener+'"]')?.focus();opener=null;currentPlayer=null;});
+document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.onclick=()=>{if(sheetMode===b.dataset.sheetTab)return;sheetMode=b.dataset.sheetTab;$('sheetKind').replaceChildren();$('sheetDeed').replaceChildren();sheetError('');sheetRefresh(true);});
+$('sheetKind').onchange=()=>{sheetError('');sheetRefresh(true);};
+$('sheetPreset').onchange=()=>{$('sheetAmount').value='';sheetError('');sheetRefresh();};
+$('sheetDeed').onchange=()=>{if(sheetMode!=='pay')$('sheetAmount').value='';sheetError('');sheetRefresh();};
+$('sheetQty').onchange=()=>sheetRefresh();
+$('sheetTo').onchange=()=>{if(sheetMode==='pay')$('sheetDeed').value='';};
+document.querySelectorAll('#playerSheet [data-amount]').forEach(b=>b.onclick=()=>{
+ const val=b.dataset.amount;$('sheetAmount').value=val==='go'?state.go:val;
+ if(val==='go')$('sheetNote').value='Passed GO';else if($('sheetNote').value==='Passed GO')$('sheetNote').value='';
+ sheetError('');
+});
+$('sheetForm').onsubmit=e=>{
+ e.preventDefault();
+ const k=$('sheetKind').value, d=state.deeds.find(x=>x.id===$('sheetDeed').value), amount=$('sheetAmount').value;
+ let a={kind:k,amount,who:currentPlayer,deed:d?.id,qty:$('sheetQty').value};
+ if(k==='collect')a={kind:'cash',amount,from:BANK,to:currentPlayer,note:$('sheetNote').value.trim()||'Collected from bank'};
+ if(k==='pay')a=d?{kind:'rent',amount,who:currentPlayer,deed:d.id}:{kind:'cash',amount,from:currentPlayer,to:$('sheetTo').value,note:$('sheetNote').value.trim()};
+ if(k==='buy')a.title=$('sheetPreset').value||$('sheetPropertyName').value;
+ if(k==='trade')a.who=$('sheetTo').value;
+ try{
+   state=apply(state,a);const rec=state.ledger.at(-1);save();render();updateSheet({reset:true});
+   if(k==='pay'){$('sheetDeed').value='';$('sheetTo').value=BANK;}
+   if(k==='buy')$('sheetPreset').value='';
+   sheetError('Recorded: '+rec.detail+' ('+money(rec.n)+').');
+ }catch(err){sheetError(err.message,true);}
+};
+$('sheetUndo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();updateSheet({reset:true});sheetError('Last action undone.');};
+
 load();render();
 </script></body></html>
-
