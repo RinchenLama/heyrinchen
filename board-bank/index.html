@@ -9,6 +9,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 .deed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tile-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff66;flex:none;background:var(--tile,#bac9c1)}.tile-preview{margin:-2px 0 9px}.set-mark{color:var(--lime);font-size:.78rem}
 .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard>section:last-child{grid-column:1/-1}#ledgerMsg:empty{margin:0;min-height:0}@media(max-width:680px){.dashboard{grid-template-columns:minmax(0,1fr)}}
 #sheetPresets{margin:4px 0 13px;padding:1px 0 13px;border-bottom:1px solid var(--line)}#sheetPresets h3{font-size:1.04rem;margin:0 0 2px}#sheetPresets p{margin:0 0 10px}#sheetPresets #quickMsg{margin:8px 0 0}#sheetPresets .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:7px}#sheetPresets button{min-height:46px;border-color:#548374;background:#214b3b;color:var(--text);font-variant-numeric:tabular-nums;padding:7px 5px}#sheetPresets .go-collect{display:flex;justify-content:space-between;align-items:center;gap:8px;grid-column:1/-1;padding-inline:12px}#sheetPresets .go-collect strong{color:var(--lime)}#playerSheet .sheet-feedback:empty:not(.error){display:none}#sheetAmountRow.custom-collect{grid-column:1/-1}#sheetAmountRow.custom-collect input{font-size:1rem}
+.action-guide{margin:5px 0 14px}.action-guide h3{font-size:1.04rem;margin:0 0 3px}.action-guide p{margin:0 0 8px}.action-choices{display:flex;flex-wrap:wrap;gap:6px}.action-choices button{flex:1 1 auto;min-height:44px;font-size:.9rem;padding-inline:10px;border-color:#548374}.action-choices button[aria-pressed=true]{background:#254f3d;border-color:var(--lime);color:var(--lime)}#sheetPayPresets button[aria-pressed=true]{background:#254f3d;border-color:var(--lime);color:var(--lime)}#sheetSummary{margin:0 0 10px;padding:9px 11px;border-left:3px solid var(--lime);background:var(--felt);border-radius:6px;overflow-wrap:anywhere}#sheetHint:empty{display:none}#sheetForm input,#sheetForm select{font-size:1rem}#sheetForm .actions{align-items:stretch}#sheetRecord{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -33,17 +34,18 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <h3 id="quickCollectHeading">Quick collect</h3><p class="muted fine">One tap adds money from the bank.</p>
 <div class="quick"><button class="go-collect" type="button" data-amount="go" id="quickGo"><span>Pass GO</span><strong id="quickGoAmount">+$200</strong></button><button type="button" data-amount="200" aria-label="Collect $200">+$200</button><button type="button" data-amount="100" aria-label="Collect $100">+$100</button><button type="button" data-amount="50" aria-label="Collect $50">+$50</button></div>
 <p class="sheet-feedback" id="quickMsg" role="status"></p></section>
+<section class="action-guide" id="sheetGuide" aria-labelledby="sheetGuideTitle" hidden><h3 id="sheetGuideTitle"></h3><p class="muted fine" id="sheetGuideHelp"></p><div class="action-choices" id="sheetChoices" role="group" aria-labelledby="sheetGuideTitle"></div></section>
 <div class="fields">
-<label id="sheetKindRow" class="wide"><span id="sheetKindLabel">Action</span><select id="sheetKind"></select></label>
 <label id="sheetToRow" class="wide"><span id="sheetToLabel">Pay to</span><select id="sheetTo"></select></label>
 <label id="sheetPresetRow" class="wide">Property tile<select id="sheetPreset"></select></label>
 <label id="sheetTitleRow" class="wide">Property name<input id="sheetPropertyName" maxlength="50" placeholder="Type the name on your board"></label>
 <label id="sheetDeedRow" class="wide"><span id="sheetDeedLabel">Property</span><select id="sheetDeed"></select></label>
+<div id="sheetPayPresets" class="wide quick" role="group" aria-label="Quick payment amounts" hidden><button type="button" data-pay-amount="50">$50</button><button type="button" data-pay-amount="100">$100</button><button type="button" data-pay-amount="200">$200</button></div>
 <label id="sheetDiceRow" hidden>Dice total<input id="sheetDice" type="number" min="2" max="12" inputmode="numeric"></label><label id="sheetQtyRow">Number of houses<input id="sheetQty" type="number" min="1" max="4" value="1"></label>
 <label id="sheetAmountRow"><span id="sheetAmountLabel">Amount</span><input id="sheetAmount" type="number" min="0" max="1000000000" inputmode="numeric" placeholder="0"></label>
 <label id="sheetNoteRow" class="wide">Note (optional)<input id="sheetNote" maxlength="48" placeholder="Tax, card, rent…"></label>
 </div>
-<p id="sheetTileInfo" class="fine tile-preview" hidden></p><p class="muted fine" id="sheetHint"></p>
+<p id="sheetTileInfo" class="fine tile-preview" hidden></p><p class="muted fine" id="sheetHint"></p><p id="sheetSummary" class="fine" hidden></p>
 <div class="actions"><button class="primary" id="sheetRecord">Record</button><button type="button" id="sheetUndo">Undo last</button></div>
 <p class="sheet-feedback" id="sheetMsg" role="status"></p>
 </form>
@@ -284,73 +286,130 @@ function showTileInfo(id,tile,detail){
 }
 function buildingLabel(d){return d.hotel?' · 1 hotel':d.houses?' · '+d.houses+(d.houses===1?' house':' houses'):'';}
 function isNonBuildable(title){const tile=tileFor(title);return tile&&tile.build===0;}
-const modes={collect:[['collect','Collect from bank']],pay:[['pay','Pay']],buy:[['buy','Property tile'],['buyHouse','House(s)'],['buyHotel','Hotel']],sell:[['trade','Property'],['sellHouse','House(s)'],['sellHotel','Hotel']],mortgage:[['mortgage','Mortgage property'],['redeem','Lift a mortgage']]};
-let currentPlayer=null,sheetMode='collect', opener=null;
-function sheetOpts(id,list,dflt){options($(id),list,dflt);}
+const guides={
+ pay:['Who are you paying?','Pick a payment type.',[['bank','Bank'],['person','Another player'],['rent','Rent']]],
+ buy:['What are you buying?','Property purchases and winning auction bids go here.',[['buy','Property'],['buyHouse','Houses'],['buyHotel','Hotel']]],
+ sell:['What are you selling?','Sell buildings back to the bank or transfer a deed to a player.',[['trade','Property'],['sellHouse','Houses'],['sellHotel','Hotel']]],
+ mortgage:['Manage mortgages','Get cash from the bank, or repay a mortgage.',[['mortgage','Mortgage a deed'],['redeem','Lift a mortgage']]]
+};
+let currentPlayer=null,sheetMode='collect',sheetAction='collect',opener=null;
 function sf(id,visible,required=false){const el=$(id);el.hidden=!visible;const input=el.querySelector('input,select');if(input){input.disabled=!visible;input.required=visible&&required;}}
 function sheetError(msg,bad=false,quick=false){message('sheetMsg',quick?'':msg,!quick&&bad);message('quickMsg',quick?msg:'',quick&&bad);}
 function validCustomAmount(value){try{number(value,1);return true;}catch{return false;}}
+function sheetGuide(){
+ const guide=guides[sheetMode],choices=$('sheetChoices');$('sheetGuide').hidden=!guide;
+ if(!guide)return;
+ $('sheetGuideTitle').textContent=guide[0];$('sheetGuideHelp').textContent=guide[1];
+ if(choices.dataset.mode!==sheetMode){
+  choices.dataset.mode=sheetMode;
+  choices.replaceChildren(...guide[2].map(([value,label])=>{
+   const button=node('button',label);button.type='button';button.dataset.action=value;
+   button.onclick=()=>{if(sheetAction===value)return;sheetAction=value;sheetError('');updateSheet({reset:true,prefill:true});};
+   return button;
+  }));
+ }
+ for(const button of choices.children)button.setAttribute('aria-pressed',String(button.dataset.action===sheetAction));
+}
+function emptyAction(k){
+ return ({rent:'No unmortgaged properties owned by other players yet.',buyHouse:'Own the full unmortgaged colour set and build evenly across its streets.',buyHotel:'Own the full unmortgaged set and build four houses on every street first.',trade:'No properties can be sold right now. Sell any buildings in the set first.',sellHouse:'No houses can be sold right now. Sell evenly across the set.',sellHotel:'You don’t have a hotel to downgrade.',mortgage:'No deeds available to mortgage. Sell buildings in the set first.',redeem:'You don’t have any mortgaged deeds.'})[k]||'';
+}
+function actionContext(){
+ const k=sheetAction,p=player(state,currentPlayer),d=state.deeds.find(x=>x.id===$('sheetDeed').value);
+ const preset=k==='buy'&&londonTile($('sheetPreset').value);
+ const collect=k==='collect',cash=k==='bank'||k==='person',pay=cash||k==='rent',buy=k==='buy',trade=k==='trade',house=k.endsWith('House'),hotel=k.endsWith('Hotel'),build=house||hotel;
+ return {k,p,d,preset,collect,cash,pay,buy,trade,house,hotel,build};
+}
+function updateReview(){
+ const {k,d,preset,collect,cash,buy,trade,house,hotel}=actionContext();
+ const amount=$('sheetAmount').value,who=$('sheetTo').value;
+ let n;try{n=number(amount,buy||trade?0:1);}catch{}
+ const chosenTitle=k==='buy'?(preset?.title||($('sheetPreset').value===CUSTOM?$('sheetPropertyName').value.trim():'')):d?.title;
+ const ready=n!==undefined&&(k==='collect'||k==='bank'||(k==='person'&&who)||
+   (buy&&chosenTitle)||(!cash&&!buy&&!collect&&d&&(!trade||who)));
+ const total=n===undefined?'':money(n);
+ const labels={collect:'Collect custom amount',bank:'Pay bank',person:'Pay player',rent:'Pay rent',buy:'Buy property',buyHouse:'Buy houses',buyHotel:'Buy hotel',trade:n===0?'Gift deed':'Sell deed',sellHouse:'Sell houses',sellHotel:'Downgrade hotel',mortgage:'Mortgage deed',redeem:'Lift mortgage'};
+ const submit=$('sheetRecord'),summary=$('sheetSummary');
+ submit.disabled=!ready;
+ const incoming=k==='mortgage'||k==='sellHouse'||k==='sellHotel';
+ submit.textContent=collect?labels[k]:(ready&&!(trade&&n===0)?labels[k]+' · '+(incoming?'+':'')+total:labels[k]);
+ if(house&&Number($('sheetQty').value)===1&&ready)submit.textContent=labels[k].replace('houses','1 house')+' · '+(incoming?'+':'')+total;
+ let preview='';
+ if(ready&&!collect){
+  if(k==='bank')preview=total+' to the bank';
+  if(k==='person')preview=total+' to '+nameOf(state,who);
+  if(k==='rent')preview=total+' to '+nameOf(state,d.owner)+' for '+d.title;
+  if(buy)preview=chosenTitle+' for '+total+' to the bank';
+  if(trade)preview=n===0?chosenTitle+' goes to '+nameOf(state,who)+' as a gift':chosenTitle+' goes to '+nameOf(state,who)+'; you receive '+total;
+  if(k==='mortgage')preview='Receive '+total+' from the bank. No rent while '+d.title+' is mortgaged.';
+  if(k==='redeem')preview='Pay '+total+' to the bank to restore rent on '+d.title+'.';
+  if(k==='buyHouse')preview='Add '+$('sheetQty').value+($('sheetQty').value==='1'?' house to ':' houses to ')+d.title+' for '+total+'.';
+  if(k==='sellHouse')preview='Remove '+$('sheetQty').value+($('sheetQty').value==='1'?' house from ':' houses from ')+d.title+' and receive '+total+'.';
+  if(k==='buyHotel')preview='Replace four houses on '+d.title+' with a hotel for '+total+'.';
+  if(k==='sellHotel')preview='Swap the hotel on '+d.title+' for four houses and receive '+total+'.';
+ }
+ summary.hidden=!preview;summary.textContent=preview;
+ if(k==='bank')for(const button of $('sheetPayPresets').children)button.setAttribute('aria-pressed',String(amount===button.dataset.payAmount));
+}
 function updateSheet({reset=false,prefill=false}={}){
- const p=player(state,currentPlayer), kindEl=$('sheetKind');
+ const {k,p,collect,cash,pay,buy,trade,house,hotel,build}=actionContext(),rent=k==='rent';
  $('sheetTitle').textContent=p.name;$('sheetBalance').textContent=money(p.balance);
  document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sheetTab===sheetMode)));
- sheetOpts('sheetKind',modes[sheetMode]);const k=kindEl.value;
- if(reset){$('sheetPreset').value='';$('sheetPropertyName').value='';$('sheetNote').value='';$('sheetDice').value='';$('sheetAmount').value='';$('sheetQty').value=1;}
- const collect=k==='collect',pay=k==='pay',buy=k==='buy',trade=k==='trade',house=k.endsWith('House'),hotel=k.endsWith('Hotel'),build=house||hotel;
- const others=state.players.filter(a=>a.id!==currentPlayer).map(a=>[a.id,a.name]);
+ sheetGuide();
+ if(reset){for(const id of ['sheetTo','sheetDeed','sheetPreset','sheetPropertyName','sheetNote','sheetDice','sheetAmount'])$(id).value='';$('sheetQty').value='1';}
  const owned=state.deeds.filter(d=>d.owner===currentPlayer);
- const pool=pay?state.deeds.filter(d=>d.owner!==currentPlayer&&!d.mortgaged):
-   owned.filter(d=>k==='mortgage'?!d.mortgaged&&!groupHasBuildings(state,d):k==='redeem'?d.mortgaged:trade?!groupHasBuildings(state,d):build?buildingLimit(state,d,k)>0:true);
- if(pay||trade)sheetOpts('sheetTo',pay?[[BANK,'Bank'],...others]:others,pay?BANK:undefined);
+ const pool=rent?state.deeds.filter(d=>d.owner!==currentPlayer&&!d.mortgaged):owned.filter(d=>k==='mortgage'?!d.mortgaged&&!groupHasBuildings(state,d):k==='redeem'?d.mortgaged:trade?!groupHasBuildings(state,d):build?buildingLimit(state,d,k)>0:true);
+ const needsDeed=!collect&&!cash&&!buy,needsPerson=k==='person'||trade;
+ if(needsPerson)options($('sheetTo'),[['','Choose a player'],...state.players.filter(a=>a.id!==currentPlayer).map(a=>[a.id,a.name])]);
  if(buy)propertyOptions($('sheetPreset'));
- if(!collect&&!buy)sheetOpts('sheetDeed',[...(pay?[['','No property / general payment']]:[]),...pool.map(d=>[d.id,propertyText(d.title)+(pay?' · '+nameOf(state,d.owner):buildingLabel(d))])]);
- const d=pool.find(x=>x.id===$('sheetDeed').value),preset=buy&&tileFor($('sheetPreset').value);
- sf('sheetKindRow',modes[sheetMode].length>1,true);
- sf('sheetToRow',pay||trade,true);$('sheetToLabel').textContent=trade?'Sell to':'Pay to';
- sf('sheetPresetRow',buy,true);sf('sheetTitleRow',buy&&$('sheetPreset').value===CUSTOM,true);
- sf('sheetDeedRow',!collect&&!buy,!pay);$('sheetDeedLabel').textContent=pay?'For which property? (optional)':'Property';
- sf('sheetQtyRow',house,true);if(house&&d){const max=buildingLimit(state,d,k);const qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
- sf('sheetNoteRow',collect||pay);
- $('sheetPresets').hidden=!collect;
- $('quickGoAmount').textContent='+'+money(state.go);
- $('quickGo').disabled=state.go===0;
+ if(needsDeed)options($('sheetDeed'),[['',pool.length?'Choose a property':'No eligible properties'],...pool.map(d=>[d.id,propertyText(d.title)+(rent?' · '+nameOf(state,d.owner):buildingLabel(d))])]);
+ const d=needsDeed?pool.find(x=>x.id===$('sheetDeed').value):null;
+ const preset=buy&&londonTile($('sheetPreset').value),custom=buy&&$('sheetPreset').value===CUSTOM;
+ sf('sheetPresetRow',buy,true);sf('sheetTitleRow',custom,true);
+ sf('sheetDeedRow',needsDeed,true);$('sheetDeedLabel').textContent=rent?'Where did you land?':'Property';
+ sf('sheetToRow',needsPerson&&(!trade||!!d),true);$('sheetToLabel').textContent=trade?'New owner':'Who gets paid?';
+ sf('sheetQtyRow',house&&!!d,true);
+ if(house&&d){const max=buildingLimit(state,d,k),qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
+ sf('sheetNoteRow',collect||cash);
+ $('sheetPresets').hidden=!collect;$('sheetPayPresets').hidden=k!=='bank';
+ $('quickGoAmount').textContent='+'+money(state.go);$('quickGo').disabled=state.go===0;
  $('sheetAmountRow').classList.toggle('custom-collect',collect);
- $('sheetAmount').placeholder=collect?'Enter an amount':'0';
- $('sheetAmount').required=true;$('sheetAmount').min=buy||trade?'0':'1';
- $('sheetAmountLabel').textContent=collect?'Custom amount':pay?'Amount':trade?'Agreed sale price ($0 to gift)':k.startsWith('sell')?'Total sale proceeds':k==='mortgage'?'Mortgage amount':k==='redeem'?'Repayment including interest':'Total purchase price';
- if(pay&&d)$('sheetTo').value=d.owner;
- const quote=pay?rentQuote(state,d,$('sheetDice').value):null,selected=preset||(d&&londonTile(d.title));
- sf('sheetDiceRow',pay&&selected?.group==='Utilities');
- const strictBuild=Boolean(build&&d&&streetSet(state,d));
- $('sheetAmount').readOnly=strictBuild;
+ $('sheetAmount').placeholder=collect||cash?'Enter an amount':'0';
+ const showAmount=collect||cash||!!d||!!preset||custom;
+ sf('sheetAmountRow',showAmount,true);$('sheetAmount').min=trade||buy?'0':'1';
+ $('sheetAmountLabel').textContent=collect||cash?'Custom amount':rent?'Rent amount':trade?'Sale price ($0 to gift)':k.startsWith('sell')?'You receive':k==='mortgage'?'You receive':k==='redeem'?'Repayment (with interest)':buy?'Purchase price':'Building cost';
+ const quote=rent?rentQuote(state,d,$('sheetDice').value):null,selected=preset||(d&&londonTile(d.title));
+ sf('sheetDiceRow',rent&&selected?.group==='Utilities');
+ const strictBuild=Boolean(build&&d&&streetSet(state,d));$('sheetAmount').readOnly=strictBuild;
  showTileInfo('sheetTileInfo',selected,quote?.note||(buy&&preset?'Board price '+money(preset.price):strictBuild?money(k.startsWith('sell')?selected.build/2:selected.build)+' per '+(house?'house':'hotel upgrade'):''));
  if(prefill||strictBuild){
-   const tile=preset||(d&&tileFor(d.title));
-   if(buy&&preset)$('sheetAmount').value=preset.price;
-   else if(d&&tile&&build&&tile.build)$('sheetAmount').value=(k.startsWith('sell')?Math.floor(tile.build/2):tile.build)*(house?Number($('sheetQty').value):1);
-   else if(quote)$('sheetAmount').value=quote.n??'';
-   else if(d&&tile&&k==='mortgage')$('sheetAmount').value=tile.price/2;
-   else if(d&&tile&&k==='redeem')$('sheetAmount').value=tile.price*55/100;
+  const tile=preset||(d&&tileFor(d.title));
+  if(buy&&preset)$('sheetAmount').value=String(preset.price);
+  else if(d&&tile&&build&&tile.build)$('sheetAmount').value=String((k.startsWith('sell')?tile.build/2:tile.build)*(house?Number($('sheetQty').value):1));
+  else if(quote)$('sheetAmount').value=quote.n===null?'':String(quote.n);
+  else if(d&&tile&&k==='mortgage')$('sheetAmount').value=String(tile.price/2);
+  else if(d&&tile&&k==='redeem')$('sheetAmount').value=String(tile.price*55/100);
  }
- $('sheetRecord').disabled=collect?!validCustomAmount($('sheetAmount').value):!pay&&!buy&&!d;
- $('sheetRecord').textContent=collect?'Collect custom amount':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
  $('sheetUndo').disabled=!state.ledger.length;
- $('sheetHint').textContent=collect?'':$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'Pick a tile for its board price, or enter the winning bid for an auction. You can also add a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':'Deeds with houses or hotels must have the buildings sold first.';
+ $('sheetHint').textContent=needsDeed&&!pool.length?emptyAction(k):k==='bank'?'Pick a preset or enter a custom amount, then confirm the payment.':buy&&preset?'Use the listed price, or edit it for an auction.':rent&&quote?quote.n===null?'Enter the dice total to calculate rent.': 'Rent is filled from the deed. Adjust it if a card says otherwise.':k==='sellHotel'&&d?'Downgrading returns four houses to the street.':'';
+ updateReview();
 }
 function openPlayer(id){
- currentPlayer=id;sheetMode='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
+ currentPlayer=id;sheetMode='collect';sheetAction='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
 }
-function sheetRefresh(reset=false){updateSheet({reset,prefill:true});}
 $('closeSheet').onclick=()=>$('playerSheet').close();
 $('playerSheet').addEventListener('close',()=>{if(opener)document.querySelector('[data-player="'+opener+'"]')?.focus();opener=null;currentPlayer=null;});
-document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.onclick=()=>{if(sheetMode===b.dataset.sheetTab)return;sheetMode=b.dataset.sheetTab;$('sheetKind').replaceChildren();$('sheetDeed').replaceChildren();sheetError('');sheetRefresh(true);});
-$('sheetKind').onchange=()=>{sheetError('');sheetRefresh(true);};
-$('sheetPreset').onchange=()=>{$('sheetAmount').value='';sheetError('');sheetRefresh();if($('sheetPreset').value===CUSTOM)$('sheetPropertyName').focus();};
-$('sheetDeed').onchange=()=>{$('sheetAmount').value='';$('sheetDice').value='';sheetError('');sheetRefresh();};
-$('sheetDice').oninput=()=>sheetRefresh();
-$('sheetQty').onchange=()=>sheetRefresh();
-$('sheetTo').onchange=()=>{if(sheetMode==='pay'&&$('sheetDeed').value){$('sheetDeed').value='';$('sheetDice').value='';$('sheetAmount').value='';sheetRefresh();}};
-$('sheetAmount').addEventListener('input',()=>{if(sheetMode==='collect')$('sheetRecord').disabled=!validCustomAmount($('sheetAmount').value);});
+document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.onclick=()=>{
+ if(sheetMode===b.dataset.sheetTab)return;
+ sheetMode=b.dataset.sheetTab;sheetAction=guides[sheetMode]?.[2][0][0]||'collect';sheetError('');updateSheet({reset:true,prefill:true});
+});
+$('sheetPreset').onchange=()=>{$('sheetAmount').value='';sheetError('');updateSheet({prefill:true});if($('sheetPreset').value===CUSTOM)$('sheetPropertyName').focus();};
+$('sheetDeed').onchange=()=>{$('sheetAmount').value='';$('sheetDice').value='';sheetError('');updateSheet({prefill:true});};
+$('sheetDice').oninput=()=>updateSheet({prefill:true});
+$('sheetQty').onchange=()=>updateSheet({prefill:true});
+$('sheetTo').onchange=()=>updateReview();
+$('sheetPropertyName').oninput=()=>updateReview();
+$('sheetAmount').addEventListener('input',()=>updateReview());
+document.querySelectorAll('[data-pay-amount]').forEach(b=>b.onclick=()=>{if(sheetAction!=='bank')return;$('sheetAmount').value=b.dataset.payAmount;sheetError('');updateReview();});
 let lastQuick=null;
 document.querySelectorAll('#playerSheet [data-amount]').forEach(b=>b.onclick=()=>{
  if(sheetMode!=='collect'||currentPlayer===null)return;
@@ -365,18 +424,16 @@ document.querySelectorAll('#playerSheet [data-amount]').forEach(b=>b.onclick=()=
  }catch(err){sheetError(err.message,true,true);}
 });
 $('sheetForm').onsubmit=e=>{
- e.preventDefault();
- const k=$('sheetKind').value, d=state.deeds.find(x=>x.id===$('sheetDeed').value), amount=$('sheetAmount').value;
+ e.preventDefault();if($('sheetRecord').disabled)return;
+ const {k,d,preset}=actionContext(),amount=$('sheetAmount').value;
  let a={kind:k,amount,who:currentPlayer,deed:d?.id,qty:$('sheetQty').value};
  if(k==='collect')a={kind:'cash',amount,from:BANK,to:currentPlayer,note:$('sheetNote').value.trim()||'Collected from bank'};
- if(k==='pay')a=d?{kind:'rent',amount,who:currentPlayer,deed:d.id}:{kind:'cash',amount,from:currentPlayer,to:$('sheetTo').value,note:$('sheetNote').value.trim()};
- if(k==='buy')a.title=$('sheetPreset').value===CUSTOM?$('sheetPropertyName').value:$('sheetPreset').value;
+ if(k==='bank'||k==='person')a={kind:'cash',amount,from:currentPlayer,to:k==='bank'?BANK:$('sheetTo').value,note:$('sheetNote').value.trim()||(k==='bank'?'Paid the bank':'Player payment')};
+ if(k==='buy')a.title=preset?.title||$('sheetPropertyName').value;
  if(k==='trade')a.who=$('sheetTo').value;
  try{
-   state=apply(state,a);const rec=state.ledger.at(-1);save();render();updateSheet({reset:true});
-   if(k==='pay'){$('sheetDeed').value='';$('sheetTo').value=BANK;}
-   if(k==='buy'||k==='pay')updateSheet();
-   sheetError('Recorded: '+rec.detail+' ('+money(rec.n)+').');
+  state=apply(state,a);const rec=state.ledger.at(-1);
+  save();render();updateSheet({reset:true});sheetError('Recorded: '+rec.detail+' ('+money(rec.n)+').');
  }catch(err){sheetError(err.message,true);}
 };
 $('sheetUndo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);lastQuick=null;save();render();updateSheet({reset:true});sheetError('Last action undone.',false,sheetMode==='collect');};
