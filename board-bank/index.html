@@ -154,7 +154,7 @@ function apply(g,a){
 function undoGame(g){const last=g.ledger.at(-1);return last?{...g,...last.before,ledger:g.ledger.slice(0,-1)}:g;}
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
 function options(el,list,fallback){const prev=el.value;el.replaceChildren(...list.map(([value,label])=>new Option(label,value)));const values=list.map(x=>x[0]);el.value=values.includes(prev)?prev:values.includes(fallback)?fallback:values[0]||'';}
-function message(id,text,bad=false){const el=$(id);el.textContent=text;el.classList.toggle('error',bad);}
+function message(id,text,bad=false){const el=$(id);if(id==='sheetMsg')paintedBank(el,text);else el.textContent=text;el.classList.toggle('error',bad);}
 let state=null, storageOkay=true;
 function save(){try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);storageOkay=true;}catch{storageOkay=false;}}
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.v===1&&Array.isArray(saved.players)&&saved.players.length>=2&&Array.isArray(saved.deeds)&&Array.isArray(saved.ledger))state=saved;}catch{storageOkay=false;}}
@@ -170,12 +170,12 @@ function render(){
  $('deeds').replaceChildren(...(state.deeds.length?[...state.deeds].sort((a,b)=>a.title.localeCompare(b.title)).map(d=>{
   const li=node('li'),title=node('div',null,'deed-title'),tile=londonTile(d.title);
   if(tile)title.append(tileDot(tile));
-  title.append(node('strong',d.title));
+  title.append(paintedBank(node('strong'),d.title));
   if(streetSet(state,d)?.full)title.append(node('span','Full set','set-mark'));
   li.append(title,node('div',nameOf(state,d.owner)+(tile?' · '+tile.group:'')+(d.mortgaged?' · Mortgaged':'')+buildingLabel(d),'muted fine'));return li;
  }):[node('li','No deeds yet. Add one when a player buys it.','muted')]));
  $('ledger').replaceChildren(...(state.ledger.length?[...state.ledger].reverse().map(r=>{
-  const li=node('li'),top=node('div',null,'line');top.append(node('strong',r.detail),node('span',money(r.n)));
+  const li=node('li'),top=node('div',null,'line');top.append(paintedBank(node('strong'),r.detail),node('span',money(r.n)));
   li.append(top,node('div',nameOf(state,r.from)+' paid '+nameOf(state,r.to),'muted fine'));return li;
  }):[node('li','Your transactions will appear here.','muted')]));
  $('undo').disabled=!state.ledger.length;$('download').disabled=!state.ledger.length;message('ledgerMsg','');
@@ -337,11 +337,24 @@ function rentQuote(g,d,roll){
  const multiplier=count===2?10:4,dice=Number(roll);
  return {n:Number.isInteger(dice)&&dice>=2&&dice<=12?dice*multiplier:null,note:'Utility rent: '+multiplier+'× the dice total'};
 }
+const textTones={Brown:'#e3ab89','Light blue':'#a5e5fb',Pink:'#ffa9cc',Orange:'#ffb981',Red:'#ff9a9d',Yellow:'#ffe789',Green:'#91e5a7','Dark blue':'#acb9ff',Stations:'#d4cde0',Utilities:'#aae3e8'};
+const propertyPattern=new RegExp([...board.map(x=>x.title),...aliases.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')).join('|'),'gi');
+function paintedBank(el,label){
+ el.replaceChildren();let cursor=0;
+ for(const match of label.matchAll(propertyPattern)){
+  if(match.index>cursor)el.append(document.createTextNode(label.slice(cursor,match.index)));
+  const tile=londonTile(match[0]),span=node('span',match[0]);
+  if(tile){span.style.color=textTones[tile.group];span.title=tile.group;}
+  el.append(span);cursor=match.index+match[0].length;
+ }
+ if(cursor<label.length)el.append(document.createTextNode(label.slice(cursor)));
+ return el;
+}
 function propertyText(title){const tile=londonTile(title);return (tile?groupStyle[tile.group][0]+' ':'')+title;}
 function tileDot(tile){const dot=node('i',null,'tile-dot');dot.style.setProperty('--tile',groupStyle[tile.group][1]);dot.setAttribute('aria-hidden','true');return dot;}
 function showTileInfo(id,tile,detail){
  const el=$(id);el.hidden=!tile&&!detail;el.replaceChildren();
- if(tile){const line=node('span',null,'deed-title');line.append(tileDot(tile),node('span',tile.group+(detail?' · '+detail:'')));el.append(line);}
+ if(tile){const line=node('span',null,'deed-title');line.append(tileDot(tile),paintedBank(node('span'),tile.title+' · '+tile.group+(detail?' · '+detail:'')));el.append(line);}
  else if(detail)el.textContent=detail;
 }
 function buildingLabel(d){return d.hotel?' · 1 hotel':d.houses?' · '+d.houses+(d.houses===1?' house':' houses'):'';}
@@ -407,7 +420,7 @@ function updateReview(){
   if(k==='buyHotel')preview='Replace four houses on '+d.title+' with a hotel for '+total+'.';
   if(k==='sellHotel')preview='Swap the hotel on '+d.title+' for four houses and receive '+total+'.';
  }
- summary.hidden=!preview;summary.textContent=preview;
+ summary.hidden=!preview;paintedBank(summary,preview);
  if(k==='bank')for(const button of $('sheetPayPresets').children)button.setAttribute('aria-pressed',String(amount===button.dataset.payAmount));
 }
 function updateSheet({reset=false,prefill=false}={}){
