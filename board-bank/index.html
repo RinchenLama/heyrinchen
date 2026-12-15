@@ -7,6 +7,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 @media(max-width:600px){#playerSheet{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding:15px 15px max(22px,env(safe-area-inset-bottom));}#playerSheet nav button{padding-inline:10px}}
 #setup{max-width:620px}#setup .kicker{display:block;margin-bottom:6px}#setup .setup-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:8px;margin:14px 0 4px}#setup .setup-counts button{min-height:48px}#setup .setup-names{display:grid;gap:9px;margin:14px 0}#setup .setup-names label{display:flex;align-items:center;gap:10px}#setup .setup-names label span{min-width:4.2rem}#setup input,#setup select{font-size:1rem}#setup .actions{justify-content:flex-start}#setup .field-help:empty{display:none}#setup [aria-invalid=true]{border-color:#ffd9ad}#setup details{margin:8px 0}
 .deed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tile-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff66;flex:none;background:var(--tile,#bac9c1)}.tile-preview{margin:-2px 0 9px}.set-mark{color:var(--lime);font-size:.78rem}
+.dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard>section:last-child{grid-column:1/-1}#ledgerMsg:empty{margin:0;min-height:0}@media(max-width:680px){.dashboard{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -15,14 +16,11 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <form id="start" hidden><span class="kicker">Step 2 of 2</span><h2 id="namesHeading" tabindex="-1">Name your players</h2><p class="muted" id="nameHelp">Use at least 3 letters per name. Nicknames are fine.</p><div id="playerNames" class="setup-names"></div>
 <details id="setupSettings"><summary>Bank settings</summary><div class="fields"><label>Starting cash per player<input id="opening" type="number" min="0" max="1000000000" inputmode="numeric" value="1500"></label><label>Pass GO amount<input id="goAmount" type="number" min="0" max="1000000000" inputmode="numeric" value="200"></label></div></details>
 <p id="setupMsg" class="field-help" role="alert"></p><div class="actions"><button type="button" id="backToCount">Back</button><button class="primary">Start game</button></div></form></section>
-<section id="game" hidden><div class="line"><h2>At the table</h2><span class="pill" id="saveStatus"></span></div><div class="players" id="players"></div>
-<div class="layout"><div class="stack">
-<section class="box"><h2>Move money</h2><div class="quick"><button type="button" data-mode="go">Pass GO</button><button type="button" data-mode="pay">Pay bank</button><button type="button" data-mode="collect">Collect from bank</button><button type="button" data-mode="player">Player payment</button></div>
-<form id="cashForm"><div class="fields"><label>From<select id="from"></select></label><label>To<select id="to"></select></label><label>Amount<input id="amount" type="number" min="1" max="1000000000" required placeholder="0"></label><label>Note (optional)<input id="cashNote" maxlength="48" placeholder="Rent, tax, card…"></label></div><button class="primary">Record payment</button><p class="field-help" id="cashMsg" role="status"></p></form></section>
-<section class="box"><h2>Property desk</h2><form id="deedForm"><div class="fields"><label class="wide">Action<select id="action"><option value="buy">Buy or auction a property</option><option value="rent">Pay rent</option><option value="trade">Sell or gift a property</option><option value="mortgage">Mortgage property</option><option value="redeem">Lift mortgage</option></select></label><label class="wide" id="deskTileLabel">Property tile<select id="deskTile"></select></label><label class="wide" id="newLabel" hidden>Property name<input id="newDeed" maxlength="50" placeholder="Name on the board"></label><label class="wide" id="existingLabel" hidden>Property<select id="deed"></select></label><label><span id="whoLabel">Buyer</span><select id="who"></select></label><label id="deskDiceRow" hidden>Dice total<input id="deskDice" type="number" min="2" max="12" inputmode="numeric"></label><label><span id="priceLabel">Purchase price</span><input id="price" type="number" min="0" max="1000000000" placeholder="0"></label></div><p id="deskTileInfo" class="fine tile-preview" hidden></p><p id="deedHint" class="muted fine"></p><button class="primary" id="recordDeed">Record property action</button><p class="field-help" id="deedMsg" role="status"></p></form></section>
-</div><div class="stack"><section class="box"><h2>Title deeds</h2><ul id="deeds" class="list scroll"></ul></section>
-<section class="box"><div class="line"><h2>Ledger</h2><button type="button" id="undo">Undo last</button></div><ul id="ledger" class="list scroll"></ul></section>
-<section class="box"><details><summary>Table settings</summary><p class="muted fine">This game lives in this browser only. Clearing browser data removes it. Keep using the same phone for this game.</p><div class="actions"><button type="button" id="download">Download ledger CSV</button><button type="button" class="danger" id="reset">New game…</button></div></details></section></div></div></section>
+<section id="game" hidden><div class="line"><h2>At the table</h2><span class="pill" id="saveStatus"></span></div><p class="muted fine">Tap a player to move money or manage their properties.</p><div class="players" id="players"></div>
+<div class="layout dashboard">
+<section class="box"><h2>Title deeds</h2><ul id="deeds" class="list scroll"></ul></section>
+<section class="box"><div class="line"><h2>Ledger</h2><button type="button" id="undo">Undo last</button></div><ul id="ledger" class="list scroll"></ul><p id="ledgerMsg" class="field-help" role="status"></p></section>
+<section class="box"><details><summary>Table settings</summary><p class="muted fine">This game lives in this browser only. Clearing browser data removes it. Keep using the same phone for this game.</p><div class="actions"><button type="button" id="download">Download ledger CSV</button><button type="button" class="danger" id="reset">New game…</button></div></details></section></div></section>
 <footer>Unofficial tabletop companion. Use your physical board, dice, cards and rules. No accounts or real money.</footer>
 <dialog id="confirmReset"><h2>Start over?</h2><p>This clears the saved game and its undo history on this device.</p><form method="dialog" class="actions"><button value="keep" autofocus>Keep game</button><button value="clear" class="danger">Clear game</button></form></dialog>
 
@@ -139,33 +137,6 @@ function message(id,text,bad=false){const el=$(id);el.textContent=text;el.classL
 let state=null, storageOkay=true;
 function save(){try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);storageOkay=true;}catch{storageOkay=false;}}
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.v===1&&Array.isArray(saved.players)&&saved.players.length>=2&&Array.isArray(saved.deeds)&&Array.isArray(saved.ledger))state=saved;}catch{storageOkay=false;}}
-function propertyMode(prefill=false){
- if(!state)return;
- const k=$('action').value;const buy=k==='buy';const only=['mortgage','redeem'].includes(k);
- if(buy)propertyOptions($('deskTile'));
- $('deskTileLabel').hidden=!buy;$('deskTile').required=buy;
- const custom=buy&&$('deskTile').value===CUSTOM;
- $('newLabel').hidden=!custom;$('newDeed').required=custom;$('existingLabel').hidden=buy;$('deed').required=!buy;
- $('who').parentElement.hidden=only;$('who').required=!only;
- $('whoLabel').textContent=k==='rent'?'Who landed here?':'Buyer / new owner';
- $('priceLabel').textContent=({buy:'Purchase price',rent:'Rent due',trade:'Agreed price ($0 gift)',mortgage:'Mortgage value',redeem:'Total to repay'})[k];
- const owned=state.deeds.filter(d=>k==='rent'?!d.mortgaged:k==='mortgage'?!d.mortgaged&&!groupHasBuildings(state,d):k==='redeem'?d.mortgaged:k==='trade'?!groupHasBuildings(state,d):true);
- options($('deed'),owned.map(d=>[d.id,propertyText(d.title)+' · '+nameOf(state,d.owner)]));
- const d=owned.find(x=>x.id===$('deed').value);
- const eligible=state.players.filter(p=>buy||only||!d||p.id!==d.owner);
- options($('who'),eligible.map(p=>[p.id,p.name]));
- const preset=buy?londonTile($('deskTile').value):d&&londonTile(d.title),quote=k==='rent'?rentQuote(state,d,$('deskDice').value):null;
- sf('deskDiceRow',k==='rent'&&preset?.group==='Utilities');
- showTileInfo('deskTileInfo',preset,quote?.note||(buy&&preset?'Board price '+money(preset.price):''));
- if(prefill){
-  if(buy)$('price').value=preset?.price??'';
-  else if(quote)$('price').value=quote.n??'';
-  else if(preset&&(k==='mortgage'||k==='redeem'))$('price').value=k==='mortgage'?preset.price/2:preset.price*55/100;
- }
- $('recordDeed').disabled=!buy&&!owned.length;
- $('deedHint').textContent=({buy:'Pick a London property tile or enter a custom tile. You can change the price for an auction.',rent:'Rent fills in from the deed and ownership. Adjust it for cards or house rules.',trade:'One deed at a time. For a swap, record both transfers at $0. Use the bank panel for any extra cash.',mortgage:'Use the value on the deed. Remove any buildings under your table rules first.',redeem:'Include any interest that your table rules require.'})[k];
- if(!buy&&!owned.length)$('deedHint').textContent='No eligible deeds yet.';
-}
 function render(){
  $('setup').hidden=!!state;$('game').hidden=!state;if(!state)return;
  $('saveStatus').textContent=storageOkay?'Saved on this device':'Not saved · keep this tab open';
@@ -175,8 +146,6 @@ function render(){
   const count=state.deeds.filter(x=>x.owner===p.id).length;
   card.append(head,node('span',money(p.balance),'balance'),node('small',count+' '+(count===1?'deed':'deeds')),node('span','Manage player','tap-label'));return card;
  }));
- const accounts=[[BANK,'Bank'],...state.players.map(p=>[p.id,p.name])];
- options($('from'),accounts,BANK);options($('to'),accounts,state.players[0].id);
  $('deeds').replaceChildren(...(state.deeds.length?[...state.deeds].sort((a,b)=>a.title.localeCompare(b.title)).map(d=>{
   const li=node('li'),title=node('div',null,'deed-title'),tile=londonTile(d.title);
   if(tile)title.append(tileDot(tile));
@@ -188,9 +157,8 @@ function render(){
   const li=node('li'),top=node('div',null,'line');top.append(node('strong',r.detail),node('span',money(r.n)));
   li.append(top,node('div',nameOf(state,r.from)+' paid '+nameOf(state,r.to),'muted fine'));return li;
  }):[node('li','Your transactions will appear here.','muted')]));
- $('undo').disabled=!state.ledger.length;$('download').disabled=!state.ledger.length;propertyMode();
+ $('undo').disabled=!state.ledger.length;$('download').disabled=!state.ledger.length;message('ledgerMsg','');
 }
-function saveAction(action,msgId){try{state=apply(state,action);save();render();message(msgId,'Recorded: '+state.ledger.at(-1).detail+'.');return true;}catch(e){message(msgId,e.message,true);return false;}}
 let nameDraft=[],chosenCount=0;
 function rememberNames(){Array.from($('playerNames').querySelectorAll('input')).forEach((input,i)=>nameDraft[i]=input.value);}
 function countStep(reset=false){
@@ -223,33 +191,11 @@ $('start').addEventListener('submit',e=>{
   state=startGame(inputs.map(x=>x.value),$('opening').value,$('goAmount').value);save();render();$('players').querySelector('button')?.focus();
  }catch(err){message('setupMsg',err.message,true);const bad=inputs[err.playerIndex];if(bad){bad.setAttribute('aria-invalid','true');bad.focus();}}
 });
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
- const mode=b.dataset.mode,first=state.players[0].id,second=state.players[1].id,from=$('from'),to=$('to');
- if(mode==='go'||mode==='collect'){from.value=BANK;if(to.value===BANK)to.value=first;}
- if(mode==='pay'){if(from.value===BANK)from.value=first;to.value=BANK;}
- if(mode==='player'){if(from.value===BANK)from.value=first;if(to.value===BANK||to.value===from.value)to.value=from.value===first?second:first;}
- $('amount').value=mode==='go'?state.go:'';$('cashNote').value=mode==='go'?'Passed GO':'';
- (mode==='go'?to:$('amount')).focus();message('cashMsg','');
-});
-$('cashForm').addEventListener('submit',e=>{e.preventDefault();if(saveAction({kind:'cash',from:$('from').value,to:$('to').value,amount:$('amount').value,note:$('cashNote').value.trim()},'cashMsg')){$('amount').value='';$('cashNote').value='';}});
-$('action').addEventListener('change',()=>{$('price').value='';$('deskDice').value='';message('deedMsg','');propertyMode(true);});
-$('deed').addEventListener('change',()=>{$('price').value='';$('deskDice').value='';message('deedMsg','');propertyMode(true);});
-$('deskDice').addEventListener('input',()=>propertyMode(true));
-$('deskTile').addEventListener('change',()=>{propertyMode(true);message('deedMsg','');if($('deskTile').value===CUSTOM)$('newDeed').focus();});
-$('deedForm').addEventListener('submit',e=>{
- e.preventDefault();
- const action=$('action').value,preset=$('deskTile').value;
- if(saveAction({kind:action,title:preset===CUSTOM?$('newDeed').value:preset,deed:$('deed').value,who:$('who').value,amount:$('price').value},'deedMsg')){
-  $('price').value='';
-  if(action==='buy'){$('deskTile').value='';$('newDeed').value='';propertyMode();}
-  if(action==='rent'){$('deskDice').value='';propertyMode(true);}
- }
-});
-$('undo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();message('cashMsg','Last action undone.');message('deedMsg','');};
+$('undo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();message('ledgerMsg','Last action undone.');};
 function csv(s){s=String(s);return '"'+(/^\s*[=+\-@\t\r\n]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';}
 $('download').onclick=()=>{const rows=[['Time','From','To','Amount','Note'],...state.ledger.map(r=>[r.at,nameOf(state,r.from),nameOf(state,r.to),r.n,r.detail])];const href=URL.createObjectURL(new Blob([rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=href;a.download='board-bank-ledger.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);};
 $('reset').onclick=()=>{$('confirmReset').returnValue='';$('confirmReset').showModal();};
-$('confirmReset').addEventListener('close',()=>{if($('confirmReset').returnValue!=='clear')return;state=null;save();$('start').reset();message('cashMsg','');message('deedMsg','');render();countStep(true);});
+$('confirmReset').addEventListener('close',()=>{if($('confirmReset').returnValue!=='clear')return;state=null;save();render();countStep(true);});
 
 const CUSTOM='__custom';
 const boardGroups=[
@@ -380,7 +326,7 @@ function updateSheet({reset=false,prefill=false}={}){
  $('sheetRecord').disabled=!collect&&!pay&&!buy&&!d;
  $('sheetRecord').textContent=collect?'Record collection':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
  $('sheetUndo').disabled=!state.ledger.length;
- $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'London board tiles are grouped by colour. You can edit the price or enter a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
+ $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'Pick a tile for its board price, or enter the winning bid for an auction. You can also add a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
 }
 function openPlayer(id){
  currentPlayer=id;sheetMode='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
