@@ -6,6 +6,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 #playerSheet{width:min(100% - 24px,530px);max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px;margin:auto;box-shadow:0 20px 80px #06150eaa}#playerSheet .sheet-head{align-items:flex-start}#playerSheet .sheet-head h2{margin:0;overflow-wrap:anywhere}#playerSheet nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#playerSheet nav button[aria-pressed=true]{color:var(--ink);background:var(--lime);border-color:var(--lime)}#playerSheet label[hidden]{display:none!important}#playerSheet .fields{margin-top:10px}#playerSheet .field-help:empty{display:none}#playerSheet .sheet-feedback{min-height:1.6em;margin:.4em 0;color:var(--lime)}#playerSheet .sheet-feedback.error{color:#ffd9ad}
 @media(max-width:600px){#playerSheet{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding:15px 15px max(22px,env(safe-area-inset-bottom));}#playerSheet nav button{padding-inline:10px}}
 #setup{max-width:620px}#setup .kicker{display:block;margin-bottom:6px}#setup .setup-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:8px;margin:14px 0 4px}#setup .setup-counts button{min-height:48px}#setup .setup-names{display:grid;gap:9px;margin:14px 0}#setup .setup-names label{display:flex;align-items:center;gap:10px}#setup .setup-names label span{min-width:4.2rem}#setup input,#setup select{font-size:1rem}#setup .actions{justify-content:flex-start}#setup .field-help:empty{display:none}#setup [aria-invalid=true]{border-color:#ffd9ad}#setup details{margin:8px 0}
+.deed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tile-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff66;flex:none;background:var(--tile,#bac9c1)}.tile-preview{margin:-2px 0 9px}.set-mark{color:var(--lime);font-size:.78rem}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -18,7 +19,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <div class="layout"><div class="stack">
 <section class="box"><h2>Move money</h2><div class="quick"><button type="button" data-mode="go">Pass GO</button><button type="button" data-mode="pay">Pay bank</button><button type="button" data-mode="collect">Collect from bank</button><button type="button" data-mode="player">Player payment</button></div>
 <form id="cashForm"><div class="fields"><label>From<select id="from"></select></label><label>To<select id="to"></select></label><label>Amount<input id="amount" type="number" min="1" max="1000000000" required placeholder="0"></label><label>Note (optional)<input id="cashNote" maxlength="48" placeholder="Rent, tax, card…"></label></div><button class="primary">Record payment</button><p class="field-help" id="cashMsg" role="status"></p></form></section>
-<section class="box"><h2>Property desk</h2><form id="deedForm"><div class="fields"><label class="wide">Action<select id="action"><option value="buy">Buy or auction a property</option><option value="rent">Pay rent</option><option value="trade">Sell or gift a property</option><option value="mortgage">Mortgage property</option><option value="redeem">Lift mortgage</option></select></label><label class="wide" id="deskTileLabel">Property tile<select id="deskTile"></select></label><label class="wide" id="newLabel" hidden>Property name<input id="newDeed" maxlength="50" placeholder="Name on the board"></label><label class="wide" id="existingLabel" hidden>Property<select id="deed"></select></label><label><span id="whoLabel">Buyer</span><select id="who"></select></label><label><span id="priceLabel">Purchase price</span><input id="price" type="number" min="0" max="1000000000" placeholder="0"></label></div><p id="deedHint" class="muted fine"></p><button class="primary" id="recordDeed">Record property action</button><p class="field-help" id="deedMsg" role="status"></p></form></section>
+<section class="box"><h2>Property desk</h2><form id="deedForm"><div class="fields"><label class="wide">Action<select id="action"><option value="buy">Buy or auction a property</option><option value="rent">Pay rent</option><option value="trade">Sell or gift a property</option><option value="mortgage">Mortgage property</option><option value="redeem">Lift mortgage</option></select></label><label class="wide" id="deskTileLabel">Property tile<select id="deskTile"></select></label><label class="wide" id="newLabel" hidden>Property name<input id="newDeed" maxlength="50" placeholder="Name on the board"></label><label class="wide" id="existingLabel" hidden>Property<select id="deed"></select></label><label><span id="whoLabel">Buyer</span><select id="who"></select></label><label id="deskDiceRow" hidden>Dice total<input id="deskDice" type="number" min="2" max="12" inputmode="numeric"></label><label><span id="priceLabel">Purchase price</span><input id="price" type="number" min="0" max="1000000000" placeholder="0"></label></div><p id="deskTileInfo" class="fine tile-preview" hidden></p><p id="deedHint" class="muted fine"></p><button class="primary" id="recordDeed">Record property action</button><p class="field-help" id="deedMsg" role="status"></p></form></section>
 </div><div class="stack"><section class="box"><h2>Title deeds</h2><ul id="deeds" class="list scroll"></ul></section>
 <section class="box"><div class="line"><h2>Ledger</h2><button type="button" id="undo">Undo last</button></div><ul id="ledger" class="list scroll"></ul></section>
 <section class="box"><details><summary>Table settings</summary><p class="muted fine">This game lives in this browser only. Clearing browser data removes it. Keep using the same phone for this game.</p><div class="actions"><button type="button" id="download">Download ledger CSV</button><button type="button" class="danger" id="reset">New game…</button></div></details></section></div></div></section>
@@ -36,11 +37,11 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <label id="sheetPresetRow" class="wide">Property tile<select id="sheetPreset"></select></label>
 <label id="sheetTitleRow" class="wide">Property name<input id="sheetPropertyName" maxlength="50" placeholder="Type the name on your board"></label>
 <label id="sheetDeedRow" class="wide"><span id="sheetDeedLabel">Property</span><select id="sheetDeed"></select></label>
-<label id="sheetQtyRow">Number of houses<input id="sheetQty" type="number" min="1" max="4" value="1"></label>
+<label id="sheetDiceRow" hidden>Dice total<input id="sheetDice" type="number" min="2" max="12" inputmode="numeric"></label><label id="sheetQtyRow">Number of houses<input id="sheetQty" type="number" min="1" max="4" value="1"></label>
 <label id="sheetAmountRow"><span id="sheetAmountLabel">Amount</span><input id="sheetAmount" type="number" min="0" max="1000000000" inputmode="numeric" placeholder="0"></label>
 <label id="sheetNoteRow" class="wide">Note (optional)<input id="sheetNote" maxlength="48" placeholder="Tax, card, rent…"></label>
 </div>
-<p class="muted fine" id="sheetHint"></p>
+<p id="sheetTileInfo" class="fine tile-preview" hidden></p><p class="muted fine" id="sheetHint"></p>
 <div class="actions"><button class="primary" id="sheetRecord">Record</button><button type="button" id="sheetUndo">Undo last</button></div>
 <p class="sheet-feedback" id="sheetMsg" role="status"></p>
 </form>
@@ -78,7 +79,7 @@ function move(g,from,to,n){
  if(payer)payer.balance-=n;if(payee)payee.balance+=n;
 }
 function apply(g,a){
- const n=number(a.amount,a.kind==='cash'||a.kind==='rent'?1:0);
+ let n=number(a.amount,a.kind==='cash'||a.kind==='rent'?1:0);
  const before={players:copy(g.players),deeds:copy(g.deeds)};
  const draft={...before}, final={players:copy(draft.players),deeds:copy(draft.deeds)};
  let from,to,detail;
@@ -97,11 +98,11 @@ function apply(g,a){
    if(d.mortgaged)throw Error('No rent is due on a mortgaged property.');
    from=player(final,a.who).id;to=owner;detail='Rent: '+d.title;
   }else if(a.kind==='trade'){
-   if(d.hotel||d.houses)throw Error('Sell the buildings before transferring this property.');
+   if(groupHasBuildings(final,d))throw Error('Sell all buildings in this colour set before transferring a deed.');
    from=player(final,a.who).id;to=owner;d.owner=from;detail=(n?'Sold ':'Gave ')+d.title;
   }else if(a.kind==='mortgage'){
    if(d.mortgaged)throw Error('This property is already mortgaged.');
-   if(d.hotel||d.houses)throw Error('Sell the buildings before mortgaging this property.');
+   if(groupHasBuildings(final,d))throw Error('Sell all buildings in this colour set before mortgaging a deed.');
    if(!n)throw Error('Enter the mortgage value from the deed.');
    from=BANK;to=owner;d.mortgaged=true;detail='Mortgaged '+d.title;
   }else if(a.kind==='redeem'){
@@ -114,7 +115,14 @@ function apply(g,a){
    if(d.mortgaged)throw Error('Lift the mortgage before changing buildings.');
    if(isNonBuildable(d.title))throw Error('Stations and utilities cannot have buildings.');
    if(!n)throw Error('Enter the total price or sale proceeds.');
-   let houses=d.houses||0,hotel=!!d.hotel, buying=a.kind.startsWith('buy');
+   const set=streetSet(final,d), quantity=a.kind.endsWith('House')?number(a.qty,1):1;
+    if(quantity>buildingLimit(final,d,a.kind)){
+     if(a.kind==='buyHotel')throw Error('Hotels need a complete, unmortgaged colour set with four houses on every street.');
+     if(a.kind==='buyHouse')throw Error('Own the full unmortgaged colour set and build evenly across its streets.');
+     throw Error('Sell houses evenly across the set, and downgrade hotels to four houses first.');
+    }
+    if(set)n=(a.kind.startsWith('sell')?set.t.build/2:set.t.build)*quantity;
+    let houses=d.houses||0,hotel=!!d.hotel, buying=a.kind.startsWith('buy');
    if(a.kind==='buyHotel'){if(hotel||houses!==4)throw Error('A hotel replaces four houses.');d.houses=0;d.hotel=true;detail='Built hotel: '+d.title;}
    if(a.kind==='sellHotel'){if(!hotel)throw Error('There is no hotel to sell.');d.houses=4;d.hotel=false;detail='Sold hotel: '+d.title;}
    if(a.kind.endsWith('House')){const qty=number(a.qty,1);if(qty>4||hotel||houses+(buying?qty:-qty)>4||houses+(buying?qty:-qty)<0)throw Error('Check the house count: up to four, and no houses while a hotel is on the deed.');d.houses=houses+(buying?qty:-qty);detail=(buying?'Built ':'Sold ')+qty+(qty===1?' house: ':' houses: ')+d.title;}
@@ -131,7 +139,7 @@ function message(id,text,bad=false){const el=$(id);el.textContent=text;el.classL
 let state=null, storageOkay=true;
 function save(){try{if(state)localStorage.setItem(KEY,JSON.stringify(state));else localStorage.removeItem(KEY);storageOkay=true;}catch{storageOkay=false;}}
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.v===1&&Array.isArray(saved.players)&&saved.players.length>=2&&Array.isArray(saved.deeds)&&Array.isArray(saved.ledger))state=saved;}catch{storageOkay=false;}}
-function propertyMode(){
+function propertyMode(prefill=false){
  if(!state)return;
  const k=$('action').value;const buy=k==='buy';const only=['mortgage','redeem'].includes(k);
  if(buy)propertyOptions($('deskTile'));
@@ -141,13 +149,21 @@ function propertyMode(){
  $('who').parentElement.hidden=only;$('who').required=!only;
  $('whoLabel').textContent=k==='rent'?'Who landed here?':'Buyer / new owner';
  $('priceLabel').textContent=({buy:'Purchase price',rent:'Rent due',trade:'Agreed price ($0 gift)',mortgage:'Mortgage value',redeem:'Total to repay'})[k];
- const owned=state.deeds.filter(d=>k==='rent'||k==='mortgage'?!d.mortgaged:k==='redeem'?d.mortgaged:true);
- options($('deed'),owned.map(d=>[d.id,d.title+' · '+nameOf(state,d.owner)]));
+ const owned=state.deeds.filter(d=>k==='rent'?!d.mortgaged:k==='mortgage'?!d.mortgaged&&!groupHasBuildings(state,d):k==='redeem'?d.mortgaged:k==='trade'?!groupHasBuildings(state,d):true);
+ options($('deed'),owned.map(d=>[d.id,propertyText(d.title)+' · '+nameOf(state,d.owner)]));
  const d=owned.find(x=>x.id===$('deed').value);
  const eligible=state.players.filter(p=>buy||only||!d||p.id!==d.owner);
  options($('who'),eligible.map(p=>[p.id,p.name]));
+ const preset=buy?londonTile($('deskTile').value):d&&londonTile(d.title),quote=k==='rent'?rentQuote(state,d,$('deskDice').value):null;
+ sf('deskDiceRow',k==='rent'&&preset?.group==='Utilities');
+ showTileInfo('deskTileInfo',preset,quote?.note||(buy&&preset?'Board price '+money(preset.price):''));
+ if(prefill){
+  if(buy)$('price').value=preset?.price??'';
+  else if(quote)$('price').value=quote.n??'';
+  else if(preset&&(k==='mortgage'||k==='redeem'))$('price').value=k==='mortgage'?preset.price/2:preset.price*55/100;
+ }
  $('recordDeed').disabled=!buy&&!owned.length;
- $('deedHint').textContent=({buy:'Pick a London property tile or enter a custom tile. You can change the price for an auction.',rent:'Enter the amount from the physical deed, including buildings or dice if needed.',trade:'One deed at a time. For a swap, record both transfers at $0. Use the bank panel for any extra cash.',mortgage:'Use the value on the deed. Remove any buildings under your table rules first.',redeem:'Include any interest that your table rules require.'})[k];
+ $('deedHint').textContent=({buy:'Pick a London property tile or enter a custom tile. You can change the price for an auction.',rent:'Rent fills in from the deed and ownership. Adjust it for cards or house rules.',trade:'One deed at a time. For a swap, record both transfers at $0. Use the bank panel for any extra cash.',mortgage:'Use the value on the deed. Remove any buildings under your table rules first.',redeem:'Include any interest that your table rules require.'})[k];
  if(!buy&&!owned.length)$('deedHint').textContent='No eligible deeds yet.';
 }
 function render(){
@@ -162,7 +178,11 @@ function render(){
  const accounts=[[BANK,'Bank'],...state.players.map(p=>[p.id,p.name])];
  options($('from'),accounts,BANK);options($('to'),accounts,state.players[0].id);
  $('deeds').replaceChildren(...(state.deeds.length?[...state.deeds].sort((a,b)=>a.title.localeCompare(b.title)).map(d=>{
-  const li=node('li');li.append(node('strong',d.title),node('div',nameOf(state,d.owner)+(d.mortgaged?' · Mortgaged':'')+buildingLabel(d),'muted fine'));return li;
+  const li=node('li'),title=node('div',null,'deed-title'),tile=londonTile(d.title);
+  if(tile)title.append(tileDot(tile));
+  title.append(node('strong',d.title));
+  if(streetSet(state,d)?.full)title.append(node('span','Full set','set-mark'));
+  li.append(title,node('div',nameOf(state,d.owner)+(tile?' · '+tile.group:'')+(d.mortgaged?' · Mortgaged':'')+buildingLabel(d),'muted fine'));return li;
  }):[node('li','No deeds yet. Add one when a player buys it.','muted')]));
  $('ledger').replaceChildren(...(state.ledger.length?[...state.ledger].reverse().map(r=>{
   const li=node('li'),top=node('div',null,'line');top.append(node('strong',r.detail),node('span',money(r.n)));
@@ -212,15 +232,17 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
  (mode==='go'?to:$('amount')).focus();message('cashMsg','');
 });
 $('cashForm').addEventListener('submit',e=>{e.preventDefault();if(saveAction({kind:'cash',from:$('from').value,to:$('to').value,amount:$('amount').value,note:$('cashNote').value.trim()},'cashMsg')){$('amount').value='';$('cashNote').value='';}});
-$('action').addEventListener('change',()=>{$('price').value='';message('deedMsg','');propertyMode();});
-$('deed').addEventListener('change',()=>{message('deedMsg','');propertyMode();});
-$('deskTile').addEventListener('change',()=>{propertyMode();$('price').value=tileFor($('deskTile').value)?.price??'';message('deedMsg','');if($('deskTile').value===CUSTOM)$('newDeed').focus();});
+$('action').addEventListener('change',()=>{$('price').value='';$('deskDice').value='';message('deedMsg','');propertyMode(true);});
+$('deed').addEventListener('change',()=>{$('price').value='';$('deskDice').value='';message('deedMsg','');propertyMode(true);});
+$('deskDice').addEventListener('input',()=>propertyMode(true));
+$('deskTile').addEventListener('change',()=>{propertyMode(true);message('deedMsg','');if($('deskTile').value===CUSTOM)$('newDeed').focus();});
 $('deedForm').addEventListener('submit',e=>{
  e.preventDefault();
  const action=$('action').value,preset=$('deskTile').value;
  if(saveAction({kind:action,title:preset===CUSTOM?$('newDeed').value:preset,deed:$('deed').value,who:$('who').value,amount:$('price').value},'deedMsg')){
   $('price').value='';
   if(action==='buy'){$('deskTile').value='';$('newDeed').value='';propertyMode();}
+  if(action==='rent'){$('deskDice').value='';propertyMode(true);}
  }
 });
 $('undo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();message('cashMsg','Last action undone.');message('deedMsg','');};
@@ -231,20 +253,20 @@ $('confirmReset').addEventListener('close',()=>{if($('confirmReset').returnValue
 
 const CUSTOM='__custom';
 const boardGroups=[
- ['Brown',50,[[60,'Old Kent Road'],[60,'Whitechapel Road']]],
- ['Light blue',50,[[100,'The Angel Islington'],[100,'Euston Road'],[120,'Pentonville Road']]],
- ['Pink',100,[[140,'Pall Mall'],[140,'Whitehall'],[160,'Northumberland Avenue']]],
- ['Orange',100,[[180,'Bow Street'],[180,'Marlborough Street'],[200,'Vine Street']]],
- ['Red',150,[[220,'Strand'],[220,'Fleet Street'],[240,'Trafalgar Square']]],
- ['Yellow',150,[[260,'Leicester Square'],[260,'Coventry Street'],[280,'Piccadilly']]],
- ['Green',200,[[300,'Regent Street'],[300,'Oxford Street'],[320,'Bond Street']]],
- ['Dark blue',200,[[350,'Park Lane'],[400,'Mayfair']]],
+ ['Brown',50,[[60,'Old Kent Road',[2,10,30,90,160,250]],[60,'Whitechapel Road',[4,20,60,180,320,450]]]],
+ ['Light blue',50,[[100,'The Angel Islington',[6,30,90,270,400,550]],[100,'Euston Road',[6,30,90,270,400,550]],[120,'Pentonville Road',[8,40,100,300,450,600]]]],
+ ['Pink',100,[[140,'Pall Mall',[10,50,150,450,625,750]],[140,'Whitehall',[10,50,150,450,625,750]],[160,'Northumberland Avenue',[12,60,180,500,700,900]]]],
+ ['Orange',100,[[180,'Bow Street',[14,70,200,550,750,950]],[180,'Marlborough Street',[14,70,200,550,750,950]],[200,'Vine Street',[16,80,220,600,800,1000]]]],
+ ['Red',150,[[220,'Strand',[18,90,250,700,875,1050]],[220,'Fleet Street',[18,90,250,700,875,1050]],[240,'Trafalgar Square',[20,100,300,750,925,1100]]]],
+ ['Yellow',150,[[260,'Leicester Square',[22,110,330,800,975,1150]],[260,'Coventry Street',[22,110,330,800,975,1150]],[280,'Piccadilly',[24,120,360,850,1025,1200]]]],
+ ['Green',200,[[300,'Regent Street',[26,130,390,900,1100,1275]],[300,'Oxford Street',[26,130,390,900,1100,1275]],[320,'Bond Street',[28,150,450,1000,1200,1400]]]],
+ ['Dark blue',200,[[350,'Park Lane',[35,175,500,1100,1300,1500]],[400,'Mayfair',[50,200,600,1400,1700,2000]]]],
  ['Stations',0,[[200,'King’s Cross Station'],[200,'Marylebone Station'],[200,'Fenchurch Street Station'],[200,'Liverpool Street Station']]],
  ['Utilities',0,[[150,'Electric Company'],[150,'Water Works']]]
 ];
-const aliases=new Map([['piccadilly square','piccadilly'],['kings cross station','king’s cross station'],["king's cross station",'king’s cross station'],['fenchurch st station','fenchurch street station'],['liverpool st station','liverpool street station']]);
+const aliases=new Map([['piccadilly square','piccadilly'],['piccadilly circus','piccadilly'],['the angel, islington','the angel islington'],['kings cross station','king’s cross station'],["king's cross station",'king’s cross station'],['fenchurch st station','fenchurch street station'],['liverpool st station','liverpool street station']]);
 function tileKey(title){const key=title.trim().toLowerCase().replace(/\s+/g,' ');return aliases.get(key)||key;}
-const board=boardGroups.flatMap(([group,build,tiles])=>tiles.map(([price,title])=>({group,title,price,build})));
+const board=boardGroups.flatMap(([group,build,tiles])=>tiles.map(([price,title,rents])=>({group,title,price,build,rents})));
 const legacyTiles=[
  [60,50,'Mediterranean Avenue','Baltic Avenue'],[100,50,'Oriental Avenue','Vermont Avenue'],[120,50,'Connecticut Avenue'],
  [140,100,'St. Charles Place','States Avenue'],[160,100,'Virginia Avenue'],[180,100,'St. James Place','Tennessee Avenue'],[200,100,'New York Avenue'],
@@ -258,11 +280,57 @@ function propertyOptions(select){
  const placeholder=new Option('Choose a property tile','');placeholder.disabled=true;
  const groups=boardGroups.map(([name])=>{
   const group=node('optgroup');group.label=name;
-  group.append(...board.filter(tile=>tile.group===name&&!booked.has(tileKey(tile.title))).map(tile=>new Option(tile.title+' · '+money(tile.price),tile.title)));
+  group.append(...board.filter(tile=>tile.group===name&&!booked.has(tileKey(tile.title))).map(tile=>new Option(propertyText(tile.title)+' · '+money(tile.price),tile.title)));
   return group;
  }).filter(group=>group.children.length);
  select.replaceChildren(placeholder,...groups,new Option('Enter a custom tile',CUSTOM));
  select.value=Array.from(select.options).some(opt=>opt.value===prev)?prev:'';
+}
+const londonTile=title=>board.find(x=>tileKey(x.title)===tileKey(title));
+const groupStyle={'Brown':['🟫','#a96a47'],'Light blue':['🩵','#86d6f6'],'Pink':['🩷','#f282ad'],'Orange':['🟧','#ff9d50'],'Red':['🟥','#ff6f74'],'Yellow':['🟨','#f9df68'],'Green':['🟩','#70d88d'],'Dark blue':['🟦','#698afc'],'Stations':['🚉','#c0b8ca'],'Utilities':['⚡','#c8d5db']};
+const level=d=>d?.hotel?5:d?.houses||0;
+function streetSet(g,d){
+ const t=londonTile(d.title);
+ if(!t?.rents)return null;
+ const deeds=board.filter(x=>x.group===t.group).map(x=>g.deeds.find(y=>tileKey(y.title)===tileKey(x.title)));
+ return {t,deeds,full:deeds.every(x=>x?.owner===d.owner)};
+}
+function buildingLimit(g,d,kind){
+ const n=level(d),set=streetSet(g,d);
+ if(isNonBuildable(d.title)||d.mortgaged)return 0;
+ if(kind.startsWith('buy')){
+  if(set&&(!set.full||set.deeds.some(x=>x.mortgaged)))return 0;
+  if(kind==='buyHotel')return n===4&&(!set||set.deeds.every(x=>level(x)>=4))?1:0;
+  return Math.max(0,Math.min(4,set?Math.min(...set.deeds.map(level))+1:4)-n);
+ }
+ if(kind==='sellHotel')return n===5?1:0;
+ if(n>4)return 0;
+ return Math.max(0,n-Math.max(0,(set?.full?Math.max(...set.deeds.map(level)):0)-1));
+}
+function groupHasBuildings(g,d){
+ const set=streetSet(g,d);
+ return set?set.deeds.some(x=>x?.owner===d.owner&&level(x)>0):level(d)>0;
+}
+function rentQuote(g,d,roll){
+ if(!d||d.mortgaged)return null;
+ const t=londonTile(d.title);
+ if(!t)return null;
+ if(t.rents){
+  if(level(d))return {n:t.rents[level(d)],note:d.hotel?'Hotel rent':level(d)+' house'+(level(d)===1?'':'s')+' rent'};
+  const full=streetSet(g,d).full;
+  return {n:t.rents[0]*(full?2:1),note:full?'Double rent for a complete colour set':'Base rent'};
+ }
+ const count=g.deeds.filter(x=>x.owner===d.owner&&londonTile(x.title)?.group===t.group).length;
+ if(t.group==='Stations')return {n:[25,50,100,200][Math.max(0,Math.min(3,count-1))],note:count+' station'+(count===1?'':'s')+' owned'};
+ const multiplier=count===2?10:4,dice=Number(roll);
+ return {n:Number.isInteger(dice)&&dice>=2&&dice<=12?dice*multiplier:null,note:'Utility rent: '+multiplier+'× the dice total'};
+}
+function propertyText(title){const tile=londonTile(title);return (tile?groupStyle[tile.group][0]+' ':'')+title;}
+function tileDot(tile){const dot=node('i',null,'tile-dot');dot.style.setProperty('--tile',groupStyle[tile.group][1]);dot.setAttribute('aria-hidden','true');return dot;}
+function showTileInfo(id,tile,detail){
+ const el=$(id);el.hidden=!tile&&!detail;el.replaceChildren();
+ if(tile){const line=node('span',null,'deed-title');line.append(tileDot(tile),node('span',tile.group+(detail?' · '+detail:'')));el.append(line);}
+ else if(detail)el.textContent=detail;
 }
 function buildingLabel(d){return d.hotel?' · 1 hotel':d.houses?' · '+d.houses+(d.houses===1?' house':' houses'):'';}
 function isNonBuildable(title){const tile=tileFor(title);return tile&&tile.build===0;}
@@ -276,37 +344,43 @@ function updateSheet({reset=false,prefill=false}={}){
  $('sheetTitle').textContent=p.name;$('sheetBalance').textContent=money(p.balance);
  document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sheetTab===sheetMode)));
  sheetOpts('sheetKind',modes[sheetMode]);const k=kindEl.value;
- if(reset){$('sheetPreset').value='';$('sheetPropertyName').value='';$('sheetNote').value='';$('sheetAmount').value='';$('sheetQty').value=1;}
+ if(reset){$('sheetPreset').value='';$('sheetPropertyName').value='';$('sheetNote').value='';$('sheetDice').value='';$('sheetAmount').value='';$('sheetQty').value=1;}
  const collect=k==='collect',pay=k==='pay',buy=k==='buy',trade=k==='trade',house=k.endsWith('House'),hotel=k.endsWith('Hotel'),build=house||hotel;
  const others=state.players.filter(a=>a.id!==currentPlayer).map(a=>[a.id,a.name]);
  const owned=state.deeds.filter(d=>d.owner===currentPlayer);
  const pool=pay?state.deeds.filter(d=>d.owner!==currentPlayer&&!d.mortgaged):
-   owned.filter(d=>k==='mortgage'?!d.mortgaged&&!d.houses&&!d.hotel:k==='redeem'?d.mortgaged:trade?!d.houses&&!d.hotel:
-   build?!d.mortgaged&&!isNonBuildable(d.title)&&(k==='buyHouse'?!d.hotel&&(d.houses||0)<4:k==='sellHouse'?!d.hotel&&d.houses:k==='buyHotel'?!d.hotel&&d.houses===4:d.hotel):true);
+   owned.filter(d=>k==='mortgage'?!d.mortgaged&&!groupHasBuildings(state,d):k==='redeem'?d.mortgaged:trade?!groupHasBuildings(state,d):build?buildingLimit(state,d,k)>0:true);
  if(pay||trade)sheetOpts('sheetTo',pay?[[BANK,'Bank'],...others]:others,pay?BANK:undefined);
  if(buy)propertyOptions($('sheetPreset'));
- if(!collect&&!buy)sheetOpts('sheetDeed',[...(pay?[['','No property / general payment']]:[]),...pool.map(d=>[d.id,d.title+(pay?' · '+nameOf(state,d.owner):buildingLabel(d))])]);
+ if(!collect&&!buy)sheetOpts('sheetDeed',[...(pay?[['','No property / general payment']]:[]),...pool.map(d=>[d.id,propertyText(d.title)+(pay?' · '+nameOf(state,d.owner):buildingLabel(d))])]);
  const d=pool.find(x=>x.id===$('sheetDeed').value),preset=buy&&tileFor($('sheetPreset').value);
  sf('sheetKindRow',modes[sheetMode].length>1,true);
  sf('sheetToRow',pay||trade,true);$('sheetToLabel').textContent=trade?'Sell to':'Pay to';
  sf('sheetPresetRow',buy,true);sf('sheetTitleRow',buy&&$('sheetPreset').value===CUSTOM,true);
  sf('sheetDeedRow',!collect&&!buy,!pay);$('sheetDeedLabel').textContent=pay?'For which property? (optional)':'Property';
- sf('sheetQtyRow',house,true);if(house&&d){const max=k==='buyHouse'?4-(d.houses||0):d.houses;const qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
+ sf('sheetQtyRow',house,true);if(house&&d){const max=buildingLimit(state,d,k);const qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
  sf('sheetNoteRow',collect||pay);
  $('sheetPresets').hidden=!collect;
  $('sheetAmount').required=true;$('sheetAmount').min=buy||trade?'0':'1';
  $('sheetAmountLabel').textContent=collect||pay?'Amount':trade?'Agreed sale price ($0 to gift)':k.startsWith('sell')?'Total sale proceeds':k==='mortgage'?'Mortgage amount':k==='redeem'?'Repayment including interest':'Total purchase price';
  if(pay&&d)$('sheetTo').value=d.owner;
- if(prefill){
+ const quote=pay?rentQuote(state,d,$('sheetDice').value):null,selected=preset||(d&&londonTile(d.title));
+ sf('sheetDiceRow',pay&&selected?.group==='Utilities');
+ const strictBuild=Boolean(build&&d&&streetSet(state,d));
+ $('sheetAmount').readOnly=strictBuild;
+ showTileInfo('sheetTileInfo',selected,quote?.note||(buy&&preset?'Board price '+money(preset.price):strictBuild?money(k.startsWith('sell')?selected.build/2:selected.build)+' per '+(house?'house':'hotel upgrade'):''));
+ if(prefill||strictBuild){
    const tile=preset||(d&&tileFor(d.title));
    if(buy&&preset)$('sheetAmount').value=preset.price;
    else if(d&&tile&&build&&tile.build)$('sheetAmount').value=(k.startsWith('sell')?Math.floor(tile.build/2):tile.build)*(house?Number($('sheetQty').value):1);
-   else if(d&&tile&&k==='mortgage')$('sheetAmount').value=Math.floor(tile.price/2);
+   else if(quote)$('sheetAmount').value=quote.n??'';
+   else if(d&&tile&&k==='mortgage')$('sheetAmount').value=tile.price/2;
+   else if(d&&tile&&k==='redeem')$('sheetAmount').value=tile.price*55/100;
  }
  $('sheetRecord').disabled=!collect&&!pay&&!buy&&!d;
  $('sheetRecord').textContent=collect?'Record collection':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
  $('sheetUndo').disabled=!state.ledger.length;
- $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'No eligible properties. A hotel replaces four houses.':'No eligible properties for this action.'):pay?'Pick a property to pay its owner, or choose the bank or another player.':buy?'London board tiles are grouped by colour. You can edit the price or enter a custom tile.':build?'Check your board’s building rules. Amount is the total, and you can edit it.':trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
+ $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'London board tiles are grouped by colour. You can edit the price or enter a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
 }
 function openPlayer(id){
  currentPlayer=id;sheetMode='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
@@ -317,9 +391,10 @@ $('playerSheet').addEventListener('close',()=>{if(opener)document.querySelector(
 document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.onclick=()=>{if(sheetMode===b.dataset.sheetTab)return;sheetMode=b.dataset.sheetTab;$('sheetKind').replaceChildren();$('sheetDeed').replaceChildren();sheetError('');sheetRefresh(true);});
 $('sheetKind').onchange=()=>{sheetError('');sheetRefresh(true);};
 $('sheetPreset').onchange=()=>{$('sheetAmount').value='';sheetError('');sheetRefresh();if($('sheetPreset').value===CUSTOM)$('sheetPropertyName').focus();};
-$('sheetDeed').onchange=()=>{if(sheetMode!=='pay')$('sheetAmount').value='';sheetError('');sheetRefresh();};
+$('sheetDeed').onchange=()=>{$('sheetAmount').value='';$('sheetDice').value='';sheetError('');sheetRefresh();};
+$('sheetDice').oninput=()=>sheetRefresh();
 $('sheetQty').onchange=()=>sheetRefresh();
-$('sheetTo').onchange=()=>{if(sheetMode==='pay')$('sheetDeed').value='';};
+$('sheetTo').onchange=()=>{if(sheetMode==='pay'&&$('sheetDeed').value){$('sheetDeed').value='';$('sheetDice').value='';$('sheetAmount').value='';sheetRefresh();}};
 document.querySelectorAll('#playerSheet [data-amount]').forEach(b=>b.onclick=()=>{
  const val=b.dataset.amount;$('sheetAmount').value=val==='go'?state.go:val;
  if(val==='go')$('sheetNote').value='Passed GO';else if($('sheetNote').value==='Passed GO')$('sheetNote').value='';
@@ -336,7 +411,7 @@ $('sheetForm').onsubmit=e=>{
  try{
    state=apply(state,a);const rec=state.ledger.at(-1);save();render();updateSheet({reset:true});
    if(k==='pay'){$('sheetDeed').value='';$('sheetTo').value=BANK;}
-   if(k==='buy'){$('sheetPreset').value='';$('sheetTitleRow').hidden=true;$('sheetPropertyName').disabled=true;$('sheetPropertyName').required=false;}
+   if(k==='buy'||k==='pay')updateSheet();
    sheetError('Recorded: '+rec.detail+' ('+money(rec.n)+').');
  }catch(err){sheetError(err.message,true);}
 };
