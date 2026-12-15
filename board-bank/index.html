@@ -8,6 +8,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 #setup{max-width:620px}#setup .kicker{display:block;margin-bottom:6px}#setup .setup-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:8px;margin:14px 0 4px}#setup .setup-counts button{min-height:48px}#setup .setup-names{display:grid;gap:9px;margin:14px 0}#setup .setup-names label{display:flex;align-items:center;gap:10px}#setup .setup-names label span{min-width:4.2rem}#setup input,#setup select{font-size:1rem}#setup .actions{justify-content:flex-start}#setup .field-help:empty{display:none}#setup [aria-invalid=true]{border-color:#ffd9ad}#setup details{margin:8px 0}
 .deed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tile-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff66;flex:none;background:var(--tile,#bac9c1)}.tile-preview{margin:-2px 0 9px}.set-mark{color:var(--lime);font-size:.78rem}
 .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard>section:last-child{grid-column:1/-1}#ledgerMsg:empty{margin:0;min-height:0}@media(max-width:680px){.dashboard{grid-template-columns:minmax(0,1fr)}}
+#sheetPresets{margin:4px 0 13px;padding:1px 0 13px;border-bottom:1px solid var(--line)}#sheetPresets h3{font-size:1.04rem;margin:0 0 2px}#sheetPresets p{margin:0 0 10px}#sheetPresets #quickMsg{margin:8px 0 0}#sheetPresets .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:7px}#sheetPresets button{min-height:46px;border-color:#548374;background:#214b3b;color:var(--text);font-variant-numeric:tabular-nums;padding:7px 5px}#sheetPresets .go-collect{display:flex;justify-content:space-between;align-items:center;gap:8px;grid-column:1/-1;padding-inline:12px}#sheetPresets .go-collect strong{color:var(--lime)}#playerSheet .sheet-feedback:empty:not(.error){display:none}#sheetAmountRow.custom-collect{grid-column:1/-1}#sheetAmountRow.custom-collect input{font-size:1rem}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -28,7 +29,10 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <div class="line sheet-head"><div><span class="kicker">Player desk</span><h2 id="sheetTitle"></h2><span id="sheetBalance" class="balance"></span></div><button type="button" id="closeSheet">Done</button></div>
 <nav aria-label="Player actions"><button type="button" data-sheet-tab="collect">Collect</button><button type="button" data-sheet-tab="pay">Pay</button><button type="button" data-sheet-tab="buy">Buy</button><button type="button" data-sheet-tab="sell">Sell</button><button type="button" data-sheet-tab="mortgage">Mortgage</button></nav>
 <form id="sheetForm">
-<div id="sheetPresets" class="quick" aria-label="Quick amounts"><button type="button" data-amount="200">$200</button><button type="button" data-amount="100">$100</button><button type="button" data-amount="50">$50</button><button type="button" data-amount="go">Pass GO</button></div>
+<section id="sheetPresets" aria-labelledby="quickCollectHeading">
+<h3 id="quickCollectHeading">Quick collect</h3><p class="muted fine">One tap adds money from the bank.</p>
+<div class="quick"><button class="go-collect" type="button" data-amount="go" id="quickGo"><span>Pass GO</span><strong id="quickGoAmount">+$200</strong></button><button type="button" data-amount="200" aria-label="Collect $200">+$200</button><button type="button" data-amount="100" aria-label="Collect $100">+$100</button><button type="button" data-amount="50" aria-label="Collect $50">+$50</button></div>
+<p class="sheet-feedback" id="quickMsg" role="status"></p></section>
 <div class="fields">
 <label id="sheetKindRow" class="wide"><span id="sheetKindLabel">Action</span><select id="sheetKind"></select></label>
 <label id="sheetToRow" class="wide"><span id="sheetToLabel">Pay to</span><select id="sheetTo"></select></label>
@@ -284,7 +288,8 @@ const modes={collect:[['collect','Collect from bank']],pay:[['pay','Pay']],buy:[
 let currentPlayer=null,sheetMode='collect', opener=null;
 function sheetOpts(id,list,dflt){options($(id),list,dflt);}
 function sf(id,visible,required=false){const el=$(id);el.hidden=!visible;const input=el.querySelector('input,select');if(input){input.disabled=!visible;input.required=visible&&required;}}
-function sheetError(msg,bad=false){message('sheetMsg',msg,bad);}
+function sheetError(msg,bad=false,quick=false){message('sheetMsg',quick?'':msg,!quick&&bad);message('quickMsg',quick?msg:'',quick&&bad);}
+function validCustomAmount(value){try{number(value,1);return true;}catch{return false;}}
 function updateSheet({reset=false,prefill=false}={}){
  const p=player(state,currentPlayer), kindEl=$('sheetKind');
  $('sheetTitle').textContent=p.name;$('sheetBalance').textContent=money(p.balance);
@@ -307,8 +312,12 @@ function updateSheet({reset=false,prefill=false}={}){
  sf('sheetQtyRow',house,true);if(house&&d){const max=buildingLimit(state,d,k);const qty=$('sheetQty');qty.max=max;if(!Number(qty.value)||Number(qty.value)>max)qty.value='1';}
  sf('sheetNoteRow',collect||pay);
  $('sheetPresets').hidden=!collect;
+ $('quickGoAmount').textContent='+'+money(state.go);
+ $('quickGo').disabled=state.go===0;
+ $('sheetAmountRow').classList.toggle('custom-collect',collect);
+ $('sheetAmount').placeholder=collect?'Enter an amount':'0';
  $('sheetAmount').required=true;$('sheetAmount').min=buy||trade?'0':'1';
- $('sheetAmountLabel').textContent=collect||pay?'Amount':trade?'Agreed sale price ($0 to gift)':k.startsWith('sell')?'Total sale proceeds':k==='mortgage'?'Mortgage amount':k==='redeem'?'Repayment including interest':'Total purchase price';
+ $('sheetAmountLabel').textContent=collect?'Custom amount':pay?'Amount':trade?'Agreed sale price ($0 to gift)':k.startsWith('sell')?'Total sale proceeds':k==='mortgage'?'Mortgage amount':k==='redeem'?'Repayment including interest':'Total purchase price';
  if(pay&&d)$('sheetTo').value=d.owner;
  const quote=pay?rentQuote(state,d,$('sheetDice').value):null,selected=preset||(d&&londonTile(d.title));
  sf('sheetDiceRow',pay&&selected?.group==='Utilities');
@@ -323,10 +332,10 @@ function updateSheet({reset=false,prefill=false}={}){
    else if(d&&tile&&k==='mortgage')$('sheetAmount').value=tile.price/2;
    else if(d&&tile&&k==='redeem')$('sheetAmount').value=tile.price*55/100;
  }
- $('sheetRecord').disabled=!collect&&!pay&&!buy&&!d;
- $('sheetRecord').textContent=collect?'Record collection':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
+ $('sheetRecord').disabled=collect?!validCustomAmount($('sheetAmount').value):!pay&&!buy&&!d;
+ $('sheetRecord').textContent=collect?'Collect custom amount':pay?'Record payment':buy||k.startsWith('buy')?'Record purchase':trade||k.startsWith('sell')?'Record sale':k==='mortgage'?'Record mortgage':'Lift mortgage';
  $('sheetUndo').disabled=!state.ledger.length;
- $('sheetHint').textContent=$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'Pick a tile for its board price, or enter the winning bid for an auction. You can also add a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':collect?'Tap an amount to fill it, then confirm below.':'Deeds with houses or hotels must have the buildings sold first.';
+ $('sheetHint').textContent=collect?'':$('sheetRecord').disabled?(k==='buyHotel'?'Hotels unlock once you own the full unmortgaged colour set and every street has four houses or a hotel.':k==='buyHouse'?'Houses need a full unmortgaged colour set. Build evenly across its streets.':'No eligible properties for this action.'):pay?'Pick a property to fill in rent, or choose the bank or another player.':buy?'Pick a tile for its board price, or enter the winning bid for an auction. You can also add a custom tile.':build?(strictBuild?'The deed sets the price. Build and sell evenly across the colour set.':'Enter the total from your physical deed.'):trade?'A sale transfers the deed and cash together. Mortgaged deeds stay mortgaged.':k==='redeem'?'Enter the amount shown by your board rules.':'Deeds with houses or hotels must have the buildings sold first.';
 }
 function openPlayer(id){
  currentPlayer=id;sheetMode='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
@@ -341,10 +350,19 @@ $('sheetDeed').onchange=()=>{$('sheetAmount').value='';$('sheetDice').value='';s
 $('sheetDice').oninput=()=>sheetRefresh();
 $('sheetQty').onchange=()=>sheetRefresh();
 $('sheetTo').onchange=()=>{if(sheetMode==='pay'&&$('sheetDeed').value){$('sheetDeed').value='';$('sheetDice').value='';$('sheetAmount').value='';sheetRefresh();}};
+$('sheetAmount').addEventListener('input',()=>{if(sheetMode==='collect')$('sheetRecord').disabled=!validCustomAmount($('sheetAmount').value);});
+let lastQuick=null;
 document.querySelectorAll('#playerSheet [data-amount]').forEach(b=>b.onclick=()=>{
- const val=b.dataset.amount;$('sheetAmount').value=val==='go'?state.go:val;
- if(val==='go')$('sheetNote').value='Passed GO';else if($('sheetNote').value==='Passed GO')$('sheetNote').value='';
- sheetError('');
+ if(sheetMode!=='collect'||currentPlayer===null)return;
+ const val=b.dataset.amount,go=val==='go',amount=go?state.go:Number(val);
+ if(!amount)return;
+ const key=currentPlayer+':'+val,now=Date.now();
+ if(lastQuick?.key===key&&now-lastQuick.at<450)return;
+ try{
+  state=apply(state,{kind:'cash',amount,from:BANK,to:currentPlayer,note:go?'Passed GO':'Collected from bank'});
+  lastQuick={key,at:now};save();render();updateSheet();
+  sheetError((go?'Passed GO: ':'Collected ')+money(amount)+'.',false,true);
+ }catch(err){sheetError(err.message,true,true);}
 });
 $('sheetForm').onsubmit=e=>{
  e.preventDefault();
@@ -361,7 +379,7 @@ $('sheetForm').onsubmit=e=>{
    sheetError('Recorded: '+rec.detail+' ('+money(rec.n)+').');
  }catch(err){sheetError(err.message,true);}
 };
-$('sheetUndo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();updateSheet({reset:true});sheetError('Last action undone.');};
+$('sheetUndo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);lastQuick=null;save();render();updateSheet({reset:true});sheetError('Last action undone.',false,sheetMode==='collect');};
 
 load();render();
 </script></body></html>
