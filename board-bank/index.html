@@ -3,13 +3,26 @@
 :root{color-scheme:dark;--felt:#102a21;--panel:#16392c;--line:#396052;--text:#f7f4dc;--muted:#bbd2c5;--lime:#edfa9b;--ink:#15251a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 0%,#214638,#102a21 60%);color:var(--text);font:1rem/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px clamp(16px,4vw,46px) 48px}header,.line,.actions,.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:13px}.brand{color:var(--text);text-decoration:none;font:bold 1.25rem Georgia,serif}.stamp,.kicker{font-size:.79rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--lime)}.stamp{border:1px solid var(--line);border-radius:30px;padding:6px 10px}.hero{margin:32px 0 22px}.hero h1{font:normal clamp(3.6rem,11vw,7rem)/.9 Georgia,serif;margin:10px 0 12px;letter-spacing:-.075em}.hero p{color:var(--muted);margin:0;max-width:46ch}h2{font:normal 1.8rem/1.1 Georgia,serif;margin:0 0 12px}h3{margin:.2em 0}p{margin:0 0 12px}.muted,small{color:var(--muted)}.fine{font-size:.875rem}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;align-items:start}.stack{display:grid;gap:15px}.box,.player{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:15px}.player{padding:12px;background:#15352a;min-width:0}.player strong{font-weight:750;overflow-wrap:anywhere}.balance{display:block;font:normal clamp(1.6rem,5vw,2.25rem)/1.2 Georgia,serif;color:var(--lime);font-variant-numeric:tabular-nums;margin:4px 0}.pill{display:inline-flex;gap:5px;padding:3px 8px;border-radius:14px;border:1px solid var(--line);font-size:.85rem}.pill i,.owner-dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:11px}.wide{grid-column:1/-1}label{font-size:.88rem;font-weight:700;display:grid;gap:4px}input,select,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;min-height:44px}input,textarea,select{background:var(--felt);padding:8px;width:100%;min-width:0}textarea{resize:vertical}button{background:transparent;cursor:pointer;padding:8px 12px;font-weight:750}button.primary{background:var(--lime);color:var(--ink);border-color:var(--lime)}button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.quick button{font-size:.875rem;min-height:42px}.list{list-style:none;padding:0;margin:0}.list li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.list li:first-child{border-top:0}.scroll{max-height:320px;overflow:auto}.field-help{margin:8px 0 0;font-size:.875rem;min-height:1.4em;color:var(--lime)}footer{margin-top:20px;color:var(--muted);font-size:.875rem}.error{color:#ffd9ad}.danger{color:#ffd9ad}details summary{cursor:pointer;font-weight:750;min-height:36px}dialog{max-width:min(90vw,420px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px}dialog::backdrop{background:#081a13bb}[hidden]{display:none!important}@media(max-width:680px){.layout{grid-template-columns:1fr}.hero{margin-top:25px}.box{padding:14px}}@media(max-width:330px){.fields{grid-template-columns:1fr}}
 
 button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:pointer}.player small{display:block}.player .tap-label{display:block;margin-top:.5rem;color:var(--lime);font-size:.875rem}.player:hover{border-color:var(--lime)}
-#playerSheet{width:min(100% - 24px,530px);max-width:none;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px;margin:auto;box-shadow:0 20px 80px #06150eaa}#playerSheet .sheet-head{align-items:flex-start}#playerSheet .sheet-head h2{margin:0;overflow-wrap:anywhere}#playerSheet nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#playerSheet nav button[aria-pressed=true]{color:var(--ink);background:var(--lime);border-color:var(--lime)}#playerSheet label[hidden]{display:none!important}#playerSheet .fields{margin-top:10px}#playerSheet .field-help:empty{display:none}#playerSheet .sheet-feedback{min-height:1.6em;margin:.4em 0;color:var(--lime)}#playerSheet .sheet-feedback.error{color:#ffd9ad}
-@media(max-width:600px){#playerSheet{width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding:15px 15px max(22px,env(safe-area-inset-bottom));}#playerSheet nav button{padding-inline:10px}}
+#playerSheet .sheet-head{align-items:flex-start}#playerSheet .sheet-head h2{margin:0;overflow-wrap:anywhere}#playerSheet nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#playerSheet nav button[aria-pressed=true]{color:var(--ink);background:var(--lime);border-color:var(--lime)}#playerSheet label[hidden]{display:none!important}#playerSheet .fields{margin-top:10px}#playerSheet .field-help:empty{display:none}#playerSheet .sheet-feedback{min-height:1.6em;margin:.4em 0;color:var(--lime)}#playerSheet .sheet-feedback.error{color:#ffd9ad}
+@media(max-width:600px){#playerSheet nav button{padding-inline:10px}}
 #setup{max-width:620px}#setup .kicker{display:block;margin-bottom:6px}#setup .setup-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:8px;margin:14px 0 4px}#setup .setup-counts button{min-height:48px}#setup .setup-names{display:grid;gap:9px;margin:14px 0}#setup .setup-names label{display:flex;align-items:center;gap:10px}#setup .setup-names label span{min-width:4.2rem}#setup input,#setup select{font-size:1rem}#setup .actions{justify-content:flex-start}#setup .field-help:empty{display:none}#setup [aria-invalid=true]{border-color:#ffd9ad}#setup details{margin:8px 0}
 .deed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tile-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid #ffffff66;flex:none;background:var(--tile,#bac9c1)}.tile-preview{margin:-2px 0 9px}.set-mark{color:var(--lime);font-size:.78rem}
 .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard>section:last-child{grid-column:1/-1}#ledgerMsg:empty{margin:0;min-height:0}@media(max-width:680px){.dashboard{grid-template-columns:minmax(0,1fr)}}
 #sheetPresets{margin:4px 0 13px;padding:1px 0 13px;border-bottom:1px solid var(--line)}#sheetPresets h3{font-size:1.04rem;margin:0 0 2px}#sheetPresets p{margin:0 0 10px}#sheetPresets #quickMsg{margin:8px 0 0}#sheetPresets .quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:7px}#sheetPresets button{min-height:46px;border-color:#548374;background:#214b3b;color:var(--text);font-variant-numeric:tabular-nums;padding:7px 5px}#sheetPresets .go-collect{display:flex;justify-content:space-between;align-items:center;gap:8px;grid-column:1/-1;padding-inline:12px}#sheetPresets .go-collect strong{color:var(--lime)}#playerSheet .sheet-feedback:empty:not(.error){display:none}#sheetAmountRow.custom-collect{grid-column:1/-1}#sheetAmountRow.custom-collect input{font-size:1rem}
 .action-guide{margin:5px 0 14px}.action-guide h3{font-size:1.04rem;margin:0 0 3px}.action-guide p{margin:0 0 8px}.action-choices{display:flex;flex-wrap:wrap;gap:6px}.action-choices button{flex:1 1 auto;min-height:44px;font-size:.9rem;padding-inline:10px;border-color:#548374}.action-choices button[aria-pressed=true]{background:#254f3d;border-color:var(--lime);color:var(--lime)}#sheetPayPresets button[aria-pressed=true]{background:#254f3d;border-color:var(--lime);color:var(--lime)}#sheetSummary{margin:0 0 10px;padding:9px 11px;border-left:3px solid var(--lime);background:var(--felt);border-radius:6px;overflow-wrap:anywhere}#sheetHint:empty{display:none}#sheetForm input,#sheetForm select{font-size:1rem}#sheetForm .actions{align-items:stretch}#sheetRecord{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}
+
+html.modal-open{overflow:hidden;overscroll-behavior:none;scroll-behavior:auto!important}
+html.modal-open body{position:fixed;top:var(--page-lock-top,0);left:var(--page-lock-left,0);width:100%;overflow:hidden;overscroll-behavior:none}
+dialog.game-modal{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;overscroll-behavior:none}
+dialog.game-modal[open]{display:block}
+dialog.game-modal::backdrop{background:#081a13c7}
+.game-modal .modal-panel{position:absolute;left:50%;top:calc(var(--modal-top,0px) + var(--modal-height,100vh) / 2);transform:translate(-50%,-50%);width:min(calc(100% - 28px),var(--modal-width,430px));max-height:calc(var(--modal-height,100vh) - 36px);display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 80px #06150eaa}
+@supports(height:100dvh){.game-modal .modal-panel{top:calc(var(--modal-top,0px) + var(--modal-height,100dvh) / 2);max-height:calc(var(--modal-height,100dvh) - 36px)}}
+#playerSheet{--modal-width:530px}
+.game-modal .modal-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px}
+.game-modal .modal-header{padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+#playerSheet nav{margin-top:0}
+@media(max-height:375px){.game-modal .modal-header{padding-top:9px;padding-bottom:6px}#playerSheet .sheet-head .kicker{display:none}#playerSheet .sheet-head .balance{font-size:1.3rem;margin:0}}
 </style></head><body><main>
 <header><a class="brand" href="https://heyrinchen.xyz/">Rinchen.</a><span class="stamp">Game night utility</span></header>
 <section class="hero"><span class="kicker">Cash · deeds · receipts</span><h1>Board Bank</h1><p>Your tabletop game, minus the paper money. One phone runs the bank while everyone plays the physical board.</p></section>
@@ -24,10 +37,10 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <section class="box"><div class="line"><h2>Ledger</h2><button type="button" id="undo">Undo last</button></div><ul id="ledger" class="list scroll"></ul><p id="ledgerMsg" class="field-help" role="status"></p></section>
 <section class="box"><details><summary>Table settings</summary><p class="muted fine">This game lives in this browser only. Clearing browser data removes it. Keep using the same phone for this game.</p><div class="actions"><button type="button" id="download">Download ledger CSV</button><button type="button" class="danger" id="reset">New game…</button></div></details></section></div></section>
 <footer>Unofficial tabletop companion. Use your physical board, dice, cards and rules. No accounts or real money.</footer>
-<dialog id="confirmReset"><h2>Start over?</h2><p>This clears the saved game and its undo history on this device.</p><form method="dialog" class="actions"><button value="keep" autofocus>Keep game</button><button value="clear" class="danger">Clear game</button></form></dialog>
+<dialog id="confirmReset" class="game-modal" aria-labelledby="resetTitle"><div class="modal-panel"><div class="modal-scroll"><h2 id="resetTitle">Start over?</h2><p>This clears the saved game and its undo history on this device.</p><form method="dialog" class="actions"><button value="keep" autofocus>Keep game</button><button value="clear" class="danger">Clear game</button></form></div></div></dialog>
 
-<dialog id="playerSheet" aria-labelledby="sheetTitle">
-<div class="line sheet-head"><div><span class="kicker">Player desk</span><h2 id="sheetTitle"></h2><span id="sheetBalance" class="balance"></span></div><button type="button" id="closeSheet">Done</button></div>
+<dialog id="playerSheet" class="game-modal" aria-labelledby="sheetTitle"><div class="modal-panel">
+<div class="line sheet-head modal-header"><div><span class="kicker">Player desk</span><h2 id="sheetTitle"></h2><span id="sheetBalance" class="balance"></span></div><button type="button" id="closeSheet" autofocus>Done</button></div><div class="modal-scroll">
 <nav aria-label="Player actions"><button type="button" data-sheet-tab="collect">Collect</button><button type="button" data-sheet-tab="pay">Pay</button><button type="button" data-sheet-tab="buy">Buy</button><button type="button" data-sheet-tab="sell">Sell</button><button type="button" data-sheet-tab="mortgage">Mortgage</button></nav>
 <form id="sheetForm">
 <section id="sheetPresets" aria-labelledby="quickCollectHeading">
@@ -49,7 +62,7 @@ button.player{display:block;width:100%;text-align:left;color:var(--text);cursor:
 <div class="actions"><button class="primary" id="sheetRecord">Record</button><button type="button" id="sheetUndo">Undo last</button></div>
 <p class="sheet-feedback" id="sheetMsg" role="status"></p>
 </form>
-</dialog>
+</div></div></dialog>
 </main>
 
 <script>
@@ -200,7 +213,52 @@ $('start').addEventListener('submit',e=>{
 $('undo').onclick=()=>{if(!state.ledger.length)return;state=undoGame(state);save();render();message('ledgerMsg','Last action undone.');};
 function csv(s){s=String(s);return '"'+(/^\s*[=+\-@\t\r\n]/.test(s)?"'":"")+s.replaceAll('"','""')+'"';}
 $('download').onclick=()=>{const rows=[['Time','From','To','Amount','Note'],...state.ledger.map(r=>[r.at,nameOf(state,r.from),nameOf(state,r.to),r.n,r.detail])];const href=URL.createObjectURL(new Blob([rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=node('a');a.href=href;a.download='board-bank-ledger.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1000);};
-$('reset').onclick=()=>{$('confirmReset').returnValue='';$('confirmReset').showModal();};
+
+let modalLock=null;
+const root=document.documentElement;
+function syncModalViewport(){
+ if(!modalLock)return;
+ const vp=window.visualViewport;
+ if(vp){root.style.setProperty('--modal-height',vp.height+'px');root.style.setProperty('--modal-top',Math.max(0,vp.offsetTop)+'px');}
+}
+function releaseModal(dialog){
+ if(modalLock?.dialog!==dialog)return;
+ const {x,y,trigger}=modalLock;modalLock=null;
+ const vp=window.visualViewport;
+ vp?.removeEventListener('resize',syncModalViewport);
+ vp?.removeEventListener('scroll',syncModalViewport);
+ root.classList.remove('modal-open');
+ for(const key of ['--page-lock-top','--page-lock-left','--modal-height','--modal-top'])root.style.removeProperty(key);
+ window.scrollTo(x,y);
+ const button=dialog.id==='playerSheet'&&opener?document.querySelector('[data-player="'+opener+'"]'):trigger;
+ button?.focus({preventScroll:true});
+}
+function showGameModal(dialog,trigger){
+ if(modalLock||dialog.open)return;
+ modalLock={dialog,x:window.scrollX,y:window.scrollY,trigger};
+ root.style.setProperty('--page-lock-top',-modalLock.y+'px');
+ root.style.setProperty('--page-lock-left',-modalLock.x+'px');
+ root.classList.add('modal-open');
+ syncModalViewport();
+ const vp=window.visualViewport;
+ vp?.addEventListener('resize',syncModalViewport);
+ vp?.addEventListener('scroll',syncModalViewport);
+ dialog.returnValue='';
+ try{dialog.showModal();dialog.querySelector('.modal-scroll').scrollTop=0;}
+ catch(err){releaseModal(dialog);throw err;}
+}
+document.querySelectorAll('dialog.game-modal').forEach(dialog=>{
+ let backdropPress=false;
+ dialog.addEventListener('pointerdown',event=>{backdropPress=event.target===dialog&&event.button===0;});
+ dialog.addEventListener('pointercancel',()=>{backdropPress=false;});
+ dialog.addEventListener('click',event=>{
+  const dismiss=backdropPress&&event.target===dialog;
+  backdropPress=false;
+  if(dismiss)dialog.close('dismiss');
+ });
+ dialog.addEventListener('close',()=>{backdropPress=false;releaseModal(dialog);});
+});
+$('reset').onclick=()=>showGameModal($('confirmReset'),$('reset'));
 $('confirmReset').addEventListener('close',()=>{if($('confirmReset').returnValue!=='clear')return;state=null;save();render();countStep(true);});
 
 const CUSTOM='__custom';
@@ -394,10 +452,11 @@ function updateSheet({reset=false,prefill=false}={}){
  updateReview();
 }
 function openPlayer(id){
- currentPlayer=id;sheetMode='collect';sheetAction='collect';opener=id;updateSheet({reset:true});sheetError('');$('playerSheet').showModal();
+ currentPlayer=id;sheetMode='collect';sheetAction='collect';opener=id;updateSheet({reset:true});sheetError('');
+ showGameModal($('playerSheet'),document.querySelector('[data-player="'+id+'"]'));
 }
 $('closeSheet').onclick=()=>$('playerSheet').close();
-$('playerSheet').addEventListener('close',()=>{if(opener)document.querySelector('[data-player="'+opener+'"]')?.focus();opener=null;currentPlayer=null;});
+$('playerSheet').addEventListener('close',()=>{opener=null;currentPlayer=null;});
 document.querySelectorAll('[data-sheet-tab]').forEach(b=>b.onclick=()=>{
  if(sheetMode===b.dataset.sheetTab)return;
  sheetMode=b.dataset.sheetTab;sheetAction=guides[sheetMode]?.[2][0][0]||'collect';sheetError('');updateSheet({reset:true,prefill:true});
